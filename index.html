@@ -946,7 +946,7 @@
             </div>
 
             <div class="photo-balance-row">
-              <div class="balance-number" data-balance-display>3.02 USD</div>
+              <div class="balance-number" data-balance-display>0.00 USD</div>
               <svg class="photo-spark" viewBox="0 0 120 64" fill="none" aria-hidden="true">
                 <path d="M6 56 C 28 52, 34 38, 54 36 C 72 34, 84 22, 114 8" stroke="#9ad2ff" stroke-width="3.5" stroke-linecap="round"/>
                 <circle cx="114" cy="8" r="4.5" fill="#ffffff"/>
@@ -1051,7 +1051,7 @@
                 <svg width="16" height="16"><use href="#ico-eye"/></svg>
               </button>
             </div>
-            <div class="balance-number" data-balance-display>3.02 USD</div>
+            <div class="balance-number" data-balance-display>0.00 USD</div>
           </div>
 
           <div id="wStepCard" class="card">
@@ -1349,7 +1349,7 @@
     let lang = localStorage.getItem("pw_lang") || "fr";
     let account = JSON.parse(localStorage.getItem("pw_account") || "null");
     let sessionActive = localStorage.getItem("pw_session_active") === "1";
-    let balanceCents = Number(localStorage.getItem("pw_balance_cents_v3") || "302");
+    let balanceCents = Number(localStorage.getItem("pw_balance_cents_v3") || "0");
     let todayGainCents = Number(localStorage.getItem("pw_today_gain_cents") || "0");
     let walletCard = JSON.parse(localStorage.getItem("pw_wallet_card") || "null");
     let cardsList = JSON.parse(localStorage.getItem("pw_cards_list_v1") || "[]");
@@ -1505,6 +1505,9 @@
         username: $("regUsername").value.trim(),
         country: $("regCountry").value
       };
+      balanceCents = 0;
+      todayGainCents = 0;
+      history = [];
       sessionActive = true;
       persist();
       runFullscreenLoader(1100, false, t("processing"), t("processingSub"), () => {
