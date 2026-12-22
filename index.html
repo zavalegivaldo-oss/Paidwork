@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#041126">
+  <title>Paidwork — Gagnez. Retirez. Répétez.</title>
+
+  <style>
+    :root {
+      --blue: #1769ef;
+      --blue-bright: #4da2ff;
+      --blue-dark: #07224d;
+      --blue-deep: #041126;
+      --red: #e54855;
+      --green: #22c55e;
+      --text: #eef4ff;
+      --muted: #9eb2d1;
+      --line: rgba(154, 194, 255, .2);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(168, 182, 206, .42) 0%, rgba(55, 68, 92, .25) 28%, transparent 58%),
+        radial-gradient(circle at 100% 100%, rgba(77, 162, 255, .36) 0%, rgba(13, 52, 118, .28) 38%, transparent 70%),
+        linear-gradient(170deg, #1b2434 0%, #09111f 42%, #051633 78%, #1d6fe8 100%);
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button, a, input, select { touch-action: manipulation; }
+
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid #ffbf47;
+      outline-offset: 3px;
+    }
+
+    input:focus, select:focus {
+      outline: 3px solid rgba(77, 162, 255, .35);
+      border-color: var(--blue-bright);
+    }
+
+    [hidden] { display: none !important; }
+    svg { display: block; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { line-height: 1.08; letter-spacing: -1px; }
+    h2 { font-size: 20px; letter-spacing: -.4px; }
+    h3 { font-size: 15px; }
+
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: auto;
+      position: relative;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(182, 196, 218, .38) 0%, rgba(78, 92, 118, .2) 24%, transparent 52%),
+        radial-gradient(circle at 100% 100%, rgba(86, 173, 255, .34) 0%, rgba(18, 72, 158, .24) 36%, transparent 68%),
+        linear-gradient(175deg, #161f30 0%, #08101e 38%, #041229 76%, #145cc9 100%);
+      overflow-x: clip;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(9deg); }
+      50% { transform: translateY(-7px) rotate(7deg); }
+    }
+
+    /* OVERLAY DE PROCESSAMENTO */
+    #globalOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(4, 10, 24, .68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .proc-card {
+      width: 100%;
+      max-width: 310px;
+      padding: 30px 24px;
+      border-radius: 22px;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(16, 40, 92, .94) 0%, rgba(6, 17, 42, .97) 100%);
+      border: 1px solid rgba(96, 165, 250, .42);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .14);
+    }
+
+    .proc-ring-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .proc-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 5px solid rgba(255, 255, 255, .08);
+      border-top-color: #3b82f6;
+      border-right-color: #60a5fa;
+      animation: spin 1s linear infinite;
+      box-shadow: 0 0 18px rgba(59, 130, 246, .35);
+    }
+
+    .proc-ring.red-mode {
+      border-top-color: #ef4444;
+      border-right-color: #f87171;
+      box-shadow: 0 0 18px rgba(239, 68, 68, .35);
+    }
+
+    .proc-p {
+      font-size: 32px;
+      font-weight: 900;
+      font-style: italic;
+      color: #fff;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .overlay-title { font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -.3px; }
+    .overlay-sub { margin-top: 6px; font-size: 13px; color: #b8ccef; }
+
+    /* MARCA & LOGOTIPOS */
+    .welcome-head, .brand, .row, .section-head, .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { justify-content: flex-start; }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      color: #fff;
+      font-size: 26px;
+      font-weight: 950;
+      font-style: italic;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #73baff, #1769ef 70%);
+      box-shadow: 0 6px 20px rgba(23, 105, 239, .45);
+      position: relative;
+    }
+    .mark::after {
+      content: "↗";
+      position: absolute;
+      right: -5px;
+      top: -8px;
+      color: #a7d5ff;
+      font-style: normal;
+      font-size: 20px;
+    }
+
+    .brand-name { font-size: 22px; font-weight: 900; letter-spacing: -.8px; color: #fff; }
+    .brand-name em { color: #66b2ff; font-style: normal; }
+    .brand-tag { display: block; font-size: 11px; color: #b6c8e6; }
+
+    .lang-select {
+      color: #fff;
+      background: rgba(8, 25, 56, .88);
+      border: 1px solid rgba(154, 194, 255, .38);
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 11px;
+      min-height: 32px;
+      width: auto;
+    }
+
+    .welcome-dark {
+      padding: 24px 20px 36px;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(190, 203, 224, .34), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(77, 162, 255, .35), transparent 55%),
+        linear-gradient(165deg, #162033 0%, #061329 58%, #1562d6 100%);
+      border-radius: 0 0 36px 36px;
+    }
+
+    .welcome-hero {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 0 16px;
+    }
+    .welcome-hero h1 { font-size: clamp(25px, 7vw, 33px); color: #fff; }
+    .welcome-hero h1 strong { display: block; color: #65b4ff; font-size: 1.12em; }
+    .welcome-hero p { margin-top: 8px; color: #cdddf5; font-size: 13px; }
+
+    .phone-art { width: 100%; max-height: 175px; animation: float 6s ease-in-out infinite; }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(100deg, var(--blue), var(--blue-bright));
+      color: #fff;
+      font-weight: 750;
+      box-shadow: 0 8px 20px rgba(23, 105, 239, .3);
+    }
+    .outline { background: transparent; border: 2px solid #6ab0ff; box-shadow: none; }
+    .secondary { background: rgba(23, 105, 239, .22); color: #a7cdff; border: 1px solid rgba(106, 176, 255, .36); box-shadow: none; }
+    .red { background: linear-gradient(100deg, #c92c3b, var(--red)); box-shadow: 0 8px 20px rgba(229, 72, 85, .3); }
+
+    .text-button {
+      border: 0;
+      background: none;
+      padding: 8px 6px;
+      color: #93c6ff;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0 12px;
+      color: #c2d3ec;
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, .22);
+    }
+
+    .google {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px;
+      color: #1f1f1f;
+      background: #fff;
+      border: 1px solid #747775;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .google svg { width: 19px; height: 19px; flex-shrink: 0; }
+
+    .auth-header {
+      padding: 22px 20px 40px;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(182, 196, 218, .3), transparent 48%),
+        linear-gradient(145deg, #10192b, #082452 60%, #1d6fe8);
+    }
+    .auth-header h1 { font-size: 26px; margin-top: 16px; }
+    .auth-header p { margin-top: 6px; font-size: 13px; color: #d6e5fc; }
+    .auth-body { padding: 0 14px 28px; }
+
+    .card {
+      background: linear-gradient(165deg, rgba(20, 38, 74, .9), rgba(7, 17, 36, .95));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .35);
+      margin-bottom: 12px;
+    }
+    .auth-card { margin-top: -22px; position: relative; }
+
+    .eyebrow {
+      display: block;
+      color: #79b8ff;
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      font-weight: 850;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .steps-bar { display: flex; gap: 6px; margin-bottom: 14px; }
+    .steps-bar span { flex: 1; height: 5px; border-radius: 4px; background: rgba(255, 255, 255, .14); }
+    .steps-bar span.done { background: var(--blue-bright); }
+
+    .step-sub { color: var(--muted); font-size: 12px; margin: 5px 0 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 4px; color: #d8e6fc; }
+
+    input, select {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid rgba(154, 194, 255, .3);
+      border-radius: 12px;
+      color: #fff;
+      background: rgba(3, 10, 24, .84);
+      padding: 9px 12px;
+    }
+    input::placeholder { color: #7187ab; }
+    .form-actions { margin-top: 14px; }
+    .form-actions .text-button { display: block; width: 100%; margin-top: 4px; }
+
+    .check-label { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; color: #c9d9f2; }
+    .check-label input { width: 19px; min-height: 19px; margin-top: 2px; accent-color: var(--blue-bright); }
+
+    .summary { margin: 8px 0; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .09);
+      padding: 8px 0;
+      font-size: 12px;
+    }
+    .summary-row:last-child { border: 0; }
+    .summary-row span { color: var(--muted); }
+    .summary-row b { text-align: right; overflow-wrap: anywhere; max-width: 66%; color: #fff; }
+
+    /* TOPBAR FIXA */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      color: #fff;
+      background: rgba(6, 15, 33, .94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 9px 14px;
+    }
+    .topbar .mark { width: 32px; height: 32px; font-size: 19px; border-radius: 10px; }
+    .topbar .mark::after { font-size: 15px; top: -6px; right: -4px; }
+    .topbar .brand-name { font-size: 17px; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 20px;
+      color: #8af7c3;
+      background: rgba(52, 211, 153, .14);
+      border: 1px solid rgba(52, 211, 153, .35);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .dots-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(255, 255, 255, .06);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .pages { padding: 12px 14px calc(92px + env(safe-area-inset-bottom)); }
+
+    /* QUADROS DE BEM-VINDO E SALDO AMPLIADOS */
+    .photo-welcome-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 18px;
+      border-radius: 22px;
+      margin: 0 auto 12px;
+      max-width: 100%;
+      min-height: 112px;
+      background: linear-gradient(125deg, #073382 0%, #0d58c9 55%, #1672eb 100%);
+      border: 1px solid rgba(154, 202, 255, .36);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, .32);
+      overflow: hidden;
+    }
+    .photo-welcome-card small {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2eeff;
+    }
+    .photo-welcome-card h2 {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      color: #fff;
+      margin: 3px 0 5px;
+      line-height: 1.08;
+    }
+    .photo-welcome-card p { font-size: 12px; color: #d6e6ff; max-width: 260px; line-height: 1.35; }
+    .photo-phone-badge {
+      width: 56px; height: 80px; flex-shrink: 0; border-radius: 13px;
+      background: linear-gradient(160deg, #0b2454, #051129);
+      border: 2px solid rgba(154, 202, 255, .45);
+      display: grid; place-items: center; transform: rotate(10deg);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, .35);
+    }
+    .photo-phone-badge span { font-size: 26px; font-weight: 900; font-style: italic; color: #88c5ff; }
+
+    .photo-balance-card {
+      position: relative;
+      color: #fff;
+      background: linear-gradient(135deg, #0a46b3 0%, #1063de 58%, #0a49bf 100%);
+      border: 1px solid rgba(154, 202, 255, .38);
+      border-radius: 22px;
+      padding: 18px 18px 14px;
+      margin: 0 auto 12px;
+      max-width: 100%;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, .32);
+      overflow: hidden;
+    }
+    .photo-balance-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .photo-balance-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #e8f1ff; }
+    .photo-balance-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #4ee39c; }
+    .photo-balance-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 12px; }
+    .balance-number {
+      font-size: 32px; font-weight: 900; letter-spacing: -0.7px; line-height: 1.05;
+      color: #fff; user-select: none;
+    }
+    .photo-spark { width: 96px; height: 48px; flex-shrink: 0; }
+    .photo-today-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px;
+      background: rgba(6, 29, 78, .55); border: 1px solid rgba(164, 208, 255, .28);
+      font-size: 12px; font-weight: 700; color: #eef5ff; margin-bottom: 12px;
+    }
+    .photo-stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .18); text-align: center;
+    }
+    .photo-stats-grid small { display: block; font-size: 11px; color: #cfe0ff; }
+    .photo-stats-grid b { display: block; font-size: 14px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    .photo-quick-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 100%; margin: 0 auto 12px;
+    }
+    .photo-quick-card {
+      display: flex; align-items: center; gap: 10px; padding: 13px 12px; border-radius: 16px;
+      background: linear-gradient(165deg, rgba(20, 38, 74, .92), rgba(7, 17, 36, .96));
+      border: 1px solid var(--line); text-align: left; color: #fff; box-shadow: 0 8px 18px rgba(0, 0, 0, .28);
+    }
+    .photo-quick-icon {
+      width: 36px; height: 36px; border-radius: 11px; background: rgba(23, 105, 239, .24);
+      border: 1px solid rgba(106, 176, 255, .32); color: #79b8ff; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .photo-quick-card b { display: block; font-size: 12px; line-height: 1.2; color: #fff; }
+    .photo-quick-card small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .balance-card {
+      position: relative; color: #fff;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(190, 206, 232, .34), transparent 48%),
+        radial-gradient(circle at 100% 100%, rgba(114, 194, 255, .36), transparent 60%),
+        linear-gradient(135deg, #092759, #1769ef);
+      border: 1px solid rgba(154, 202, 255, .38); border-radius: 18px;
+      padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 12px 24px rgba(0, 0, 0, .3);
+    }
+    .balance-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .balance-label { font-size: 12px; font-weight: 600; color: #dbeaff; }
+    .eye-btn {
+      width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .24);
+      background: rgba(4, 15, 36, .45); color: #fff; display: grid; place-items: center;
+    }
+
+    /* CARROSSEL DE CARTÕES VIRTUAIS */
+    .cards-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    }
+    .cards-carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+      margin-bottom: 10px;
+    }
+    .virtual-card {
+      flex: 0 0 92%;
+      scroll-snap-align: start;
+      position: relative;
+      border-radius: 22px;
+      padding: 20px;
+      min-height: 206px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      border: 1px solid rgba(154, 202, 255, .52);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, .42);
+    }
+    .vc-theme-blue { background: linear-gradient(135deg, #0c2f69 0%, #1769ef 55%, #061838 100%); }
+    .vc-theme-purple { background: linear-gradient(135deg, #3b187a 0%, #7c3aed 58%, #1c0b3d 100%); }
+    .vc-theme-emerald { background: linear-gradient(135deg, #064e3b 0%, #059669 58%, #022c22 100%); }
+    .vc-theme-gold { background: linear-gradient(135deg, #451a03 0%, #b45309 58%, #1c1917 100%); }
+    .vc-theme-red { background: linear-gradient(135deg, #5c0f1e 0%, #dc2626 58%, #26060c 100%); }
+    .vc-theme-slate { background: linear-gradient(135deg, #1e293b 0%, #475569 58%, #0f172a 100%); }
+
+    .vc-top { display: flex; justify-content: space-between; align-items: center; }
+    .vc-chip { width: 44px; height: 32px; border-radius: 8px; background: linear-gradient(145deg, #f3d27a, #c89b3c); border: 1px solid rgba(255, 255, 255, .5); }
+    .vc-num { font-size: 19px; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .vc-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; font-size: 12px; }
+    .vc-editable {
+      background: rgba(0, 0, 0, .22); border: 1px dashed rgba(255, 255, 255, .35);
+      border-radius: 8px; padding: 3px 7px; color: #fff; font-weight: 800; font-size: 12px;
+    }
+    .vc-remove-btn {
+      background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .3);
+      color: #ffd0d6; border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700;
+    }
+    .vc-circles { display: flex; }
+    .vc-circles span { width: 22px; height: 22px; border-radius: 50%; display: block; }
+    .vc-circles span:first-child { background: #eb001b; opacity: .92; }
+    .vc-circles span:last-child { background: #f79e1b; margin-left: -8px; opacity: .92; }
+
+    .color-picker-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+    .color-swatch {
+      width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; padding: 0;
+    }
+    .color-swatch.active { border-color: #fff; transform: scale(1.08); }
+
+    .link-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: rgba(3, 10, 24, .85);
+      border: 1px solid rgba(52, 211, 153, .38); margin-top: 8px; min-width: 0;
+    }
+    .link-box span { font-size: 11px; color: #a9f5d0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+    .action-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 0; }
+    .action-row-3 button {
+      min-height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .16);
+      font-size: 12px; font-weight: 700; color: #fff; background: rgba(23, 105, 239, .28);
+    }
+    .action-row-3 button.danger { background: rgba(229, 72, 85, .24); border-color: rgba(229, 72, 85, .45); color: #ffb3ba; }
+
+    .tx-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+    .tx-item:last-child { border: 0; }
+    .tx-item b { display: block; font-size: 12px; }
+    .tx-item small { display: block; font-size: 10px; color: var(--muted); }
+    .tx-amt { font-size: 12px; font-weight: 800; color: #67d8ff; white-space: nowrap; }
+    .tx-amt.out { color: #ff808b; }
+
+    /* TELA CHEIA DO COMPROVATIVO */
+    #receiptFullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      overflow-y: auto;
+      background: linear-gradient(160deg, #0047b3 0%, #0d6efd 42%, #e2ecfa 42.1%, #eef4fc 100%);
+      color: #0f172a;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .rf-hero {
+      background: linear-gradient(155deg, #0047b3 0%, #0d6efd 100%);
+      padding: 36px 20px 58px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .rf-check {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #3b82f6, #1d4ed8);
+      border: 4px solid rgba(147, 197, 253, .55);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+    }
+
+    .rf-hero h1 { font-size: 26px; font-weight: 900; letter-spacing: .5px; color: #fff; }
+    .rf-hero p {
+      margin-top: 6px; font-size: 13px; font-weight: 600;
+      letter-spacing: 1.2px; color: #dbeafe; text-transform: uppercase;
+    }
+
+    .rf-card {
+      max-width: 452px; margin: -34px auto 16px; background: #fff;
+      border-radius: 24px; padding: 18px; box-shadow: 0 18px 42px rgba(15, 23, 42, .16);
+    }
+
+    .rf-amount-box {
+      background: #e6f0ff; border-radius: 16px; padding: 18px 14px;
+      text-align: center; margin-bottom: 14px;
+    }
+    .rf-amount-box small { display: block; font-size: 13px; color: #475569; font-weight: 600; }
+    .rf-amount-box strong {
+      display: block; font-size: 38px; font-weight: 900; color: #072254;
+      letter-spacing: -1px; margin-top: 4px;
+    }
+
+    .rf-row { display: flex; align-items: center; gap: 14px; padding: 13px 4px; border-bottom: 1px solid #eef2f7; }
+    .rf-row:last-of-type { border-bottom: 0; }
+    .rf-ico { width: 30px; height: 30px; color: #1d4ed8; flex-shrink: 0; display: grid; place-items: center; font-weight: 900; font-size: 20px; }
+    .rf-row small { display: block; font-size: 12px; color: #64748b; }
+    .rf-row b { display: block; font-size: 15px; color: #0f172a; font-weight: 800; word-break: break-word; }
+
+    .rf-info-banner {
+      display: flex; align-items: center; gap: 12px; margin-top: 14px;
+      padding: 13px 14px; border-radius: 14px; background: #e8f1ff;
+      color: #1e40af; font-size: 12.5px; line-height: 1.4;
+    }
+    .rf-info-dot {
+      width: 24px; height: 24px; border-radius: 50%; background: #1d4ed8; color: #fff;
+      display: grid; place-items: center; font-weight: 900; font-size: 13px; flex-shrink: 0;
+    }
+
+    .rf-actions { max-width: 452px; margin: 0 auto; padding: 0 14px; display: grid; gap: 10px; }
+
+    .card-choice-list { display: grid; gap: 8px; margin: 10px 0; }
+    .card-choice-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 13px; border-radius: 13px; border: 1px solid rgba(154, 194, 255, .28);
+      background: rgba(3, 10, 24, .75); color: #fff; text-align: left;
+    }
+    .card-choice-item.selected { border-color: var(--blue-bright); background: rgba(23, 105, 239, .26); }
+
+    /* BARRA INFERIOR FIXA */
+    .nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: min(100%, 480px); display: grid; grid-template-columns: repeat(6, 1fr);
+      background: rgba(4, 11, 25, .97); border-top: 1px solid var(--line);
+      border-radius: 20px 20px 0 0; padding: 7px 2px calc(7px + env(safe-area-inset-bottom)); z-index: 40;
+    }
+    .nav button {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 5px 1px; background: none; border: 0; color: #7d92b3; font-size: 9px; font-weight: 700;
+    }
+    .nav button svg { width: 20px; height: 20px; }
+    .nav button.active { color: #68b4ff; }
+    .nav button.active::after {
+      content: ""; position: absolute; bottom: -4px; width: 22px; height: 3px;
+      border-radius: 4px; background: #68b4ff;
+    }
+
+    .step-numbers { display: flex; justify-content: space-between; margin-bottom: 14px; gap: 6px; }
+    .step-number {
+      display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255, 255, 255, .1); color: #8ea3c4; font-size: 11px; font-weight: 800;
+    }
+    .step-number.done { background: var(--red); color: #fff; }
+
+    .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .presets button {
+      border: 1px solid rgba(136, 202, 255, .3); background: rgba(23, 105, 239, .18);
+      color: #b7d7ff; padding: 8px; border-radius: 10px; font-weight: 750; font-size: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120; background: rgba(2, 7, 17, .78);
+      backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      width: 100%; max-width: 400px;
+      background: linear-gradient(155deg, #0d2247, #050e20);
+      border: 1px solid var(--line); border-radius: 22px; padding: 18px;
+    }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+      width: min(calc(100% - 28px), 420px); border-radius: 14px;
+      background: rgba(8, 22, 49, .97); border: 1px solid rgba(136, 202, 255, .4);
+      color: #fff; padding: 12px 14px; z-index: 150; font-size: 12px;
+    }
+    .toast-close { float: right; border: 0; color: #fff; background: none; font-size: 18px; }
+
+    #fullscreenSession {
+      position: fixed; inset: 0; z-index: 95; background: #020814; display: flex; flex-direction: column;
+    }
+    .session-bar {
+      height: 58px; padding: 0 14px; background: #041126; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .session-close {
+      width: 36px; height: 36px; border-radius: 10px; border: 0;
+      background: rgba(255, 255, 255, .14); color: #fff; display: grid; place-items: center;
+    }
+    #fullscreenFrame { width: 100%; height: calc(100dvh - 58px); border: 0; flex: 1; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="google-logo" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+      </symbol>
+      <symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+      </symbol>
+      <symbol id="ico-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 12h6v4h-6a2 2 0 0 1 0-4Z"/>
+      </symbol>
+      <symbol id="ico-play" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7 5.2a1.2 1.2 0 0 1 1.82-1.03l11.2 6.8a1.2 1.2 0 0 1 0 2.06l-11.2 6.8A1.2 1.2 0 0 1 7 18.8V5.2Z"/>
+      </symbol>
+      <symbol id="ico-withdraw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 19V5M6 11l6-6 6 6M4 21h16"/>
+      </symbol>
+      <symbol id="ico-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+      </symbol>
+      <symbol id="ico-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>
+      </symbol>
+      <symbol id="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+      </symbol>
+      <symbol id="ico-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.9 10.9 0 0 1 12 5c6.2 0 10 7 10 7a18.5 18.5 0 0 1-3.2 4.3M6.6 6.6A18.2 18.2 0 0 0 2 12s3.8 7 10 7a10.6 10.6 0 0 0 5.3-1.4"/>
+      </symbol>
+      <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M6 6l12 12M18 6 6 18"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- OVERLAY DE PROCESSAMENTO -->
+  <div id="globalOverlay" hidden aria-live="polite">
+    <div class="proc-card">
+      <div class="proc-ring-wrap">
+        <div id="overlayRing" class="proc-ring"></div>
+        <div class="proc-p">P</div>
+      </div>
+      <div id="overlayTitle" class="overlay-title">Traitement en cours...</div>
+      <div id="overlaySub" class="overlay-sub">Veuillez patienter, s'il vous plaît.</div>
+    </div>
+  </div>
+
+  <!-- COMPROVATIVO EM TELA CHEIA -->
+  <div id="receiptFullscreen" hidden>
+    <div id="receiptFullscreenContent"></div>
+  </div>
+
+  <div class="shell">
+    <!-- ACCUEIL -->
+    <section id="welcome" class="screen">
+      <div class="welcome-dark">
+        <header class="welcome-head">
+          <div class="brand">
+            <div class="mark" aria-hidden="true">P</div>
+            <div>
+              <div class="brand-name">Paid<em>work</em></div>
+              <span class="brand-tag" data-i18n="tagline">Gagnez. Retirez. Répétez.</span>
+            </div>
+          </div>
+          <select id="langWelcome" class="lang-select" aria-label="Langue" onchange="setLanguage(this.value)">
+            <option value="fr">🇫🇷 FR</option>
+            <option value="en">🇬🇧 EN</option>
+          </select>
+        </header>
+
+        <div class="welcome-hero">
+          <div>
+            <h1 data-i18n="welcomeTitle">Bienvenue sur <strong>Paidwork !</strong></h1>
+            <p data-i18n="welcomeDesc">Créez un compte ou connectez-vous à votre profil enregistré pour accéder à l'application.</p>
+          </div>
+          <svg class="phone-art" viewBox="0 0 180 210" role="img" aria-label="Paidwork">
+            <rect x="35" y="16" width="110" height="178" rx="22" fill="#071936" stroke="#66b2ff" stroke-width="4"/>
+            <text x="68" y="118" fill="#66b2ff" font-size="62" font-weight="900" font-style="italic">P</text>
+            <path d="M54 156 80 134 102 140 128 104" fill="none" stroke="#8fcdff" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <button class="btn" type="button" onclick="openRegistration()" data-i18n="createAccount">Créer un compte</button>
+        <button class="btn outline" style="margin-top:10px" type="button" onclick="showScreen('login')" data-i18n="signIn">Se connecter</button>
+
+        <div class="divider" data-i18n="or">ou</div>
+
+        <button class="google" type="button" onclick="openGoogleEmailModal()">
+          <svg aria-hidden="true"><use href="#google-logo"/></svg>
+          <span data-i18n="continueGoogle">Continuer avec Google</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- CONNEXION -->
+    <section id="login" class="screen" hidden>
+      <header class="auth-header">
+        <div class="brand"><div class="mark" aria-hidden="true">P</div><b>Paidwork</b></div>
+        <h1 data-i18n="loginTitle">Connexion requise</h1>
+        <p data-i18n="loginDesc">Entrez l'e-mail et le nom d'utilisateur enregistrés sur cet appareil.</p>
+      </header>
+      <div class="auth-body">
+        <form class="card auth-card" onsubmit="submitSavedLogin(event)">
+          <span class="eyebrow" data-i18n="savedAccount">Compte enregistré</span>
+          <label for="loginEmail" data-i18n="emailLabel">Adresse e-mail</label>
+          <input id="loginEmail" type="email" required placeholder="nom@exemple.com">
+          <label for="loginUsername" data-i18n="usernameLabel">Nom d'utilisateur</label>
+          <input id="loginUsername" type="text" required placeholder="ex_2026">
+          <div class="form-actions">
+            <button class="btn" type="submit" data-i18n="enterApp">Accéder au compte</button>
+            <button class="text-button" type="button" onclick="openRegistration()" data-i18n="createAccount">Créer un compte</button>
+            <button class="text-button" type="button" onclick="showScreen('welcome')" data-i18n="back">Retour</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- INSCRIPTION -->
+    <section id="registration" class="screen" hidden>
+      <header class="auth-header">
+        <div class="brand"><div class="mark" aria-hidden="true">P</div><b>Paidwork</b></div>
+        <h1 data-i18n="regTitle">Création de compte</h1>
+        <p data-i18n="regDesc">Toutes les informations sont enregistrées localement dans l'application.</p>
+      </header>
+      <div class="auth-body">
+        <div class="card auth-card">
+          <div class="steps-bar" id="authProgress">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <form id="emailForm" class="step" onsubmit="submitEmail(event)">
+            <span class="eyebrow">1 / 5 · E-mail</span>
+            <label for="regEmail" data-i18n="emailLabel">Adresse e-mail</label>
+            <input id="regEmail" type="email" required placeholder="nom@exemple.com">
+            <div class="form-actions">
+              <button class="btn" type="submit" data-i18n="continue">Continuer</button>
+              <button class="text-button" type="button" onclick="showScreen('welcome')" data-i18n="back">Retour</button>
+            </div>
+          </form>
+
+          <form id="nameForm" class="step" hidden onsubmit="submitName(event)">
+            <span class="eyebrow">2 / 5 · Profil</span>
+            <label for="regName" data-i18n="displayName">Nom affiché</label>
+            <input id="regName" required minlength="2" maxlength="40" placeholder="Ex. : Alex">
+            <label for="regUsername" data-i18n="usernameLabel">Nom d'utilisateur</label>
+            <input id="regUsername" required pattern="[A-Za-z0-9_]{3,24}" placeholder="ex_2026">
+            <div class="form-actions">
+              <button class="btn" type="submit" data-i18n="continue">Continuer</button>
+              <button class="text-button" type="button" onclick="setAuthStep(1)" data-i18n="back">Retour</button>
+            </div>
+          </form>
+
+          <form id="countryForm" class="step" hidden onsubmit="submitCountry(event)">
+            <span class="eyebrow">3 / 5 · Région</span>
+            <label for="regCountry" data-i18n="countryLabel">Pays</label>
+            <select id="regCountry" required>
+              <option value="">—</option>
+              <option>Mozambique</option>
+              <option>France</option>
+              <option>Canada</option>
+              <option>Belgique</option>
+              <option>Suisse</option>
+              <option>Portugal</option>
+              <option>Brésil</option>
+              <option>Autre</option>
+            </select>
+            <div class="form-actions">
+              <button class="btn" type="submit" data-i18n="continue">Continuer</button>
+              <button class="text-button" type="button" onclick="setAuthStep(2)" data-i18n="back">Retour</button>
+            </div>
+          </form>
+
+          <form id="understandingForm" class="step" hidden onsubmit="submitUnderstanding(event)">
+            <span class="eyebrow">4 / 5 · Confirmation</span>
+            <label class="check-label">
+              <input id="demoConsent" type="checkbox" required>
+              <span data-i18n="consentText">Je confirme l'enregistrement local de mon compte.</span>
+            </label>
+            <div class="form-actions">
+              <button class="btn" type="submit" data-i18n="continue">Continuer</button>
+              <button class="text-button" type="button" onclick="setAuthStep(3)" data-i18n="back">Retour</button>
+            </div>
+          </form>
+
+          <div id="reviewStep" class="step" hidden>
+            <span class="eyebrow">5 / 5 · Validation</span>
+            <div class="summary">
+              <div class="summary-row"><span data-i18n="emailLabel">E-mail</span><b id="reviewEmail"></b></div>
+              <div class="summary-row"><span data-i18n="displayName">Nom</span><b id="reviewName"></b></div>
+              <div class="summary-row"><span data-i18n="usernameLabel">Utilisateur</span><b id="reviewUsername"></b></div>
+              <div class="summary-row"><span data-i18n="countryLabel">Pays</span><b id="reviewCountry"></b></div>
+            </div>
+            <button class="btn" type="button" onclick="finishRegistration()" data-i18n="finishCreate">Créer et ouvrir</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPLICATION PRINCIPALE -->
+    <section id="dashboard" class="screen" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">P</div>
+          <div class="brand-name">Paid<em>work</em></div>
+        </div>
+        <div class="row">
+          <select id="langDash" class="lang-select" aria-label="Langue" onchange="setLanguage(this.value)">
+            <option value="fr">🇫🇷 FR</option>
+            <option value="en">🇬🇧 EN</option>
+          </select>
+          <span class="status-pill" data-i18n="active">ACTIF</span>
+          <button class="dots-btn" type="button" onclick="openMoreModal()" aria-label="Plus d'options">⋮</button>
+        </div>
+      </header>
+
+      <main class="pages">
+        <!-- ABA 1: INÍCIO -->
+        <section id="home" class="page">
+          <div class="photo-welcome-card">
+            <div>
+              <small>👋 Bonjour, bienvenue !</small>
+              <h2 id="homeName">Paidwork</h2>
+              <p>Votre progression commence avec l'organisation et l'information.</p>
+            </div>
+            <div class="photo-phone-badge" aria-hidden="true"><span>P</span></div>
+          </div>
+
+          <div class="photo-balance-card">
+            <div class="photo-balance-top">
+              <span class="photo-balance-dot" data-i18n="availableBalance">Solde disponible</span>
+              <button class="eye-btn" type="button" onclick="toggleBalanceVisibility()" aria-label="Afficher ou masquer le solde">
+                <svg id="eyeIcon" width="16" height="16"><use href="#ico-eye"/></svg>
+              </button>
+            </div>
+
+            <div class="photo-balance-row">
+              <div class="balance-number" data-balance-display>3.02 USD</div>
+              <svg class="photo-spark" viewBox="0 0 120 64" fill="none" aria-hidden="true">
+                <path d="M6 56 C 28 52, 34 38, 54 36 C 72 34, 84 22, 114 8" stroke="#9ad2ff" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="114" cy="8" r="4.5" fill="#ffffff"/>
+              </svg>
+            </div>
+
+            <div class="photo-today-pill" id="todayGainBadge">↗ + 0.00 USD aujourd'hui</div>
+
+            <div class="photo-stats-grid">
+              <div><small>Temps</small><b id="statTime">00h 09m</b></div>
+              <div><small>Sessions</small><b id="statSessions">15</b></div>
+              <div><small>État</small><b>● 0.0</b></div>
+            </div>
+          </div>
+
+          <div class="photo-quick-grid">
+            <button class="photo-quick-card" type="button" onclick="openTabWithLoader('tasks')">
+              <div class="photo-quick-icon"><svg width="18" height="18"><use href="#ico-play"/></svg></div>
+              <div>
+                <b>Commencer à gagner</b>
+                <small>GIFs a cada 25s</small>
+              </div>
+            </button>
+
+            <button class="photo-quick-card" type="button" onclick="openTabWithLoader('wallet')">
+              <div class="photo-quick-icon"><svg width="18" height="18"><use href="#ico-wallet"/></svg></div>
+              <div>
+                <b>Mon portefeuille</b>
+                <small id="homeWalletHint">Lien de paiement</small>
+              </div>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3 data-i18n="historyTitle">Historique</h3>
+              <button class="text-button" style="padding:0" type="button" onclick="openTabWithLoader('history')">Voir tout ›</button>
+            </div>
+            <div id="homeHistoryPreview"></div>
+          </div>
+        </section>
+
+        <!-- ABA 2: CARTEIRA -->
+        <section id="wallet" class="page" hidden>
+          <div id="virtualCardArea" hidden>
+            <div class="cards-toolbar">
+              <span class="eyebrow" style="margin:0">Cartões (deslize para o lado)</span>
+              <button class="btn secondary" style="width:auto;min-height:36px;padding:6px 12px;font-size:12px" type="button" onclick="openAddCardModal()">+ Adicionar cartão</button>
+            </div>
+
+            <div id="cardsCarousel" class="cards-carousel"></div>
+
+            <div class="card">
+              <small class="eyebrow" data-i18n="paymentLink">Lien de paiement</small>
+              <div class="link-box">
+                <span id="savedLinkText"></span>
+                <span class="status-pill" data-i18n="active">ACTIF</span>
+              </div>
+              <div class="summary" style="margin-top:8px">
+                <div class="summary-row"><span>Ref</span><b id="vcRef"></b></div>
+                <div class="summary-row"><span>TXN</span><b id="vcTxn"></b></div>
+                <div class="summary-row"><span>Status</span><b id="vcStatus"></b></div>
+                <div class="summary-row"><span>Pays</span><b id="vcCountry"></b></div>
+              </div>
+              <div class="action-row-3">
+                <button type="button" onclick="openTabWithLoader('withdraw')" data-i18n="withdrawBtn">Retirer</button>
+                <button type="button" onclick="focusLinkInput()" data-i18n="editLink">Lien</button>
+                <button type="button" class="danger" onclick="removeWalletLink()" data-i18n="deleteLink">Supprimer</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="walletFormCard" class="card">
+            <span class="eyebrow" data-i18n="walletSetup">Configuration du portefeuille</span>
+            <h3 data-i18n="addPaymentLink">Ajouter le lien de paiement</h3>
+            <p class="step-sub" data-i18n="onlyValidLink">Seul le lien officiel autorisé est accepté pour générer la carte.</p>
+            <label for="walletLinkInput" data-i18n="paymentLink">Lien de paiement</label>
+            <input id="walletLinkInput" type="url" placeholder="https://teusite.com/pagamento?...">
+            <div class="form-actions">
+              <button class="btn" type="button" onclick="saveOfficialWalletLink()" data-i18n="saveGenerateCard">Enregistrer et générer la carte</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 3: TÂCHES -->
+        <section id="tasks" class="page" hidden>
+          <div class="card" style="text-align:center;padding:24px 16px">
+            <div class="mark" style="margin:0 auto 12px;width:60px;height:60px;font-size:32px" aria-hidden="true">▶</div>
+            <span class="eyebrow">Processamento de GIFs · 25s</span>
+            <h2 data-i18n="startSession">Commencer</h2>
+            <p class="step-sub">Recompensas a cada 25 segundos (0.02 e 0.03 USD).</p>
+            <button class="btn" type="button" onclick="startFullscreenSession()" data-i18n="startSession">Commencer</button>
+          </div>
+        </section>
+
+        <!-- ABA 4: RETRAITS -->
+        <section id="withdraw" class="page" hidden>
+          <div class="balance-card">
+            <div class="balance-top">
+              <span class="balance-label" data-i18n="totalBalance">Solde total</span>
+              <button class="eye-btn" type="button" onclick="toggleBalanceVisibility()" aria-label="Afficher ou masquer le solde">
+                <svg width="16" height="16"><use href="#ico-eye"/></svg>
+              </button>
+            </div>
+            <div class="balance-number" data-balance-display>3.02 USD</div>
+          </div>
+
+          <div id="wStepCard" class="card">
+            <div class="step-numbers" id="withdrawStepsBar">
+              <span class="step-number">1</span>
+              <span class="step-number">2</span>
+              <span class="step-number">3</span>
+              <span class="step-number">4</span>
+            </div>
+
+            <form id="wStep1" class="step" onsubmit="wSubmitAmount(event)">
+              <span class="eyebrow">1 / 4 · Montant</span>
+              <div class="presets">
+                <button type="button" onclick="setWAmount(1)">1.00 USD</button>
+                <button type="button" onclick="setWAmount(5)">5.00 USD</button>
+                <button type="button" onclick="setWAmount(10)">10.00 USD</button>
+              </div>
+              <label for="wAmount" data-i18n="withdrawMin">Montant (min. 1.00 USD)</label>
+              <input id="wAmount" type="number" step="0.01" min="1" required value="5.00">
+              <div class="form-actions">
+                <button class="btn red" type="submit" data-i18n="continue">Continuer</button>
+              </div>
+            </form>
+
+            <form id="wStep2" class="step" hidden onsubmit="wConfirmAmount(event)">
+              <span class="eyebrow">2 / 4 · Confirmer le montant</span>
+              <div class="summary">
+                <div class="summary-row"><span data-i18n="amount">Montant</span><b id="wReviewAmt1"></b></div>
+              </div>
+              <div class="form-actions">
+                <button class="btn red" type="submit" data-i18n="confirmAmount">Confirmer le montant</button>
+                <button class="text-button" type="button" onclick="setWithdrawStep(1)" data-i18n="back">Retour</button>
+              </div>
+            </form>
+
+            <form id="wStep3" class="step" hidden onsubmit="wConfirmCard(event)">
+              <span class="eyebrow">3 / 4 · Carte sélectionnée</span>
+              <div id="wCardChoices" class="card-choice-list"></div>
+              <div class="form-actions">
+                <button class="btn red" type="submit" data-i18n="continue">Continuer</button>
+                <button class="text-button" type="button" onclick="setWithdrawStep(2)" data-i18n="back">Retour</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ABA 5: HISTÓRICO -->
+        <section id="history" class="page" hidden>
+          <div class="card">
+            <div class="section-head" style="margin-bottom:6px">
+              <h2 data-i18n="historyTitle">Historique</h2>
+              <span class="status-pill" id="txCount">0</span>
+            </div>
+            <p class="step-sub">Toque numa retirada para abrir o comprovativo em tela cheia.</p>
+            <div id="historyList"></div>
+          </div>
+        </section>
+
+        <!-- ABA 6: COMPTE -->
+        <section id="account" class="page" hidden>
+          <div class="card">
+            <span class="eyebrow" data-i18n="accountProfile">Profil du compte</span>
+            <div class="summary">
+              <div class="summary-row"><span data-i18n="displayName">Nom</span><b id="accName">—</b></div>
+              <div class="summary-row"><span data-i18n="usernameLabel">Utilisateur</span><b id="accUsername">—</b></div>
+              <div class="summary-row"><span data-i18n="emailLabel">E-mail</span><b id="accEmail">—</b></div>
+              <div class="summary-row"><span data-i18n="countryLabel">Pays</span><b id="accCountry">—</b></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn red" type="button" onclick="logoutAccount()" data-i18n="logout">Déconnexion</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="nav" aria-label="Navigation">
+        <button class="active" data-page="home" type="button" onclick="openTabWithLoader('home')">
+          <svg aria-hidden="true"><use href="#ico-home"/></svg><span data-i18n="navHome">Accueil</span>
+        </button>
+        <button data-page="wallet" type="button" onclick="openTabWithLoader('wallet')">
+          <svg aria-hidden="true"><use href="#ico-wallet"/></svg><span data-i18n="navWallet">Carteira</span>
+        </button>
+        <button data-page="tasks" type="button" onclick="openTabWithLoader('tasks')">
+          <svg aria-hidden="true"><use href="#ico-play"/></svg><span data-i18n="navTasks">Tâches</span>
+        </button>
+        <button data-page="withdraw" type="button" onclick="openTabWithLoader('withdraw')">
+          <svg aria-hidden="true"><use href="#ico-withdraw"/></svg><span data-i18n="navWithdraw">Retraits</span>
+        </button>
+        <button data-page="history" type="button" onclick="openTabWithLoader('history')">
+          <svg aria-hidden="true"><use href="#ico-history"/></svg><span data-i18n="navHistory">Histórico</span>
+        </button>
+        <button data-page="account" type="button" onclick="openTabWithLoader('account')">
+          <svg aria-hidden="true"><use href="#ico-user"/></svg><span data-i18n="navAccount">Compte</span>
+        </button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- MODAL ADICIONAR CARTÃO -->
+  <div id="addCardModal" class="modal-backdrop" hidden>
+    <form class="modal-card" onsubmit="submitNewCard(event)">
+      <span class="eyebrow">Carteira</span>
+      <h2>Adicionar novo cartão</h2>
+      <label for="newCardHolder">Nome do titular</label>
+      <input id="newCardHolder" type="text" required maxlength="32" placeholder="Ex.: JOAO">
+      <label for="newCardAge">Idade / Validade</label>
+      <input id="newCardAge" type="text" required maxlength="12" placeholder="Ex.: 28 anos ou 12/29">
+      <label for="newCardLast4">Últimos 4 dígitos (opcional)</label>
+      <input id="newCardLast4" type="text" pattern="[0-9]{4}" maxlength="4" placeholder="Auto">
+      <label>Cor do cartão</label>
+      <div class="color-picker-row" id="cardColorPicker">
+        <button type="button" class="color-swatch active" data-theme="vc-theme-blue" style="background:#1769ef" onclick="pickCardColor(this)"></button>
+        <button type="button" class="color-swatch" data-theme="vc-theme-purple" style="background:#7c3aed" onclick="pickCardColor(this)"></button>
+        <button type="button" class="color-swatch" data-theme="vc-theme-emerald" style="background:#059669" onclick="pickCardColor(this)"></button>
+        <button type="button" class="color-swatch" data-theme="vc-theme-gold" style="background:#b45309" onclick="pickCardColor(this)"></button>
+        <button type="button" class="color-swatch" data-theme="vc-theme-red" style="background:#dc2626" onclick="pickCardColor(this)"></button>
+        <button type="button" class="color-swatch" data-theme="vc-theme-slate" style="background:#475569" onclick="pickCardColor(this)"></button>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit">Adicionar cartão</button>
+        <button class="text-button" type="button" onclick="$('addCardModal').hidden = true">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL E-MAIL GOOGLE -->
+  <div id="googleModal" class="modal-backdrop" hidden>
+    <form class="modal-card" onsubmit="submitGoogleEmail(event)">
+      <span class="eyebrow">Google</span>
+      <h2 data-i18n="googlePromptTitle">Saisissez votre e-mail</h2>
+      <label for="googleEmailInput" data-i18n="emailLabel">Adresse e-mail</label>
+      <input id="googleEmailInput" type="email" required placeholder="nom@gmail.com">
+      <div class="form-actions">
+        <button class="btn" type="submit" data-i18n="continue">Continuer</button>
+        <button class="text-button" type="button" onclick="$('googleModal').hidden = true" data-i18n="cancel">Annuler</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL 3 PONTOS -->
+  <div id="moreModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <span class="eyebrow" data-i18n="moreOptions">Plus d'options</span>
+      <div class="summary">
+        <div class="summary-row"><span data-i18n="verification">Vérification</span><b>✓ Identité locale</b></div>
+        <div class="summary-row"><span data-i18n="security">Sécurité</span><b>✓ Stockage persistant</b></div>
+      </div>
+      <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('wallet')" data-i18n="navWallet">Carteira</button>
+      <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('history')" data-i18n="navHistory">Histórico</button>
+      <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('withdraw')" data-i18n="navWithdraw">Retraits</button>
+      <button class="btn red" type="button" onclick="closeMoreAndLogout()" data-i18n="logout">Déconnexion</button>
+      <button class="text-button" style="width:100%;margin-top:8px" type="button" onclick="$('moreModal').hidden = true" data-i18n="close">Fermer</button>
+    </div>
+  </div>
+
+  <!-- SESSION VIDÉO / GIF PLEIN ÉCRAN -->
+  <div id="fullscreenSession" hidden>
+    <div class="session-bar">
+      <button class="session-close" type="button" onclick="stopFullscreenSession()" aria-label="Fermer">
+        <svg width="20" height="20"><use href="#ico-close"/></svg>
+      </button>
+      <div><small style="color:#9ec5ff">RESTANT</small> <b id="fsCountdown">05:00</b></div>
+      <div><small style="color:#55f2a6">+ USD</small> <b id="fsEarned">0.00</b></div>
+    </div>
+    <iframe id="fullscreenFrame" src="about:blank" title="Session Paidwork"></iframe>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" hidden>
+    <button class="toast-close" type="button" onclick="$('toast').hidden = true">×</button>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    "use strict";
+
+    const OFFICIAL_LINK = "https://teusite.com/pagamento?nome=JOAO&card=1234567890123456&validade=12/29&emissao=2026-10-06&hora=14:30&valor=350&ref=REF123456&transacao=TXN789456&status=APROVADO&pais=MZ";
+
+    const I18N = {
+      fr: {
+        tagline: "Gagnez. Retirez. Répétez.",
+        welcomeTitle: "Bienvenue sur <strong>Paidwork !</strong>",
+        welcomeDesc: "Créez un compte ou connectez-vous à votre profil enregistré pour accéder à l'application.",
+        createAccount: "Créer un compte",
+        signIn: "Se connecter",
+        or: "ou",
+        continueGoogle: "Continuer avec Google",
+        loginTitle: "Connexion requise",
+        loginDesc: "Entrez l'e-mail et le nom d'utilisateur enregistrés sur cet appareil.",
+        savedAccount: "Compte enregistré",
+        emailLabel: "Adresse e-mail",
+        usernameLabel: "Nom d'utilisateur",
+        enterApp: "Accéder au compte",
+        back: "Retour",
+        regTitle: "Création de compte",
+        regDesc: "Toutes les informations sont enregistrées localement dans l'application.",
+        displayName: "Nom affiché",
+        countryLabel: "Pays",
+        consentText: "Je confirme l'enregistrement local de mon compte.",
+        continue: "Continuer",
+        finishCreate: "Créer et ouvrir",
+        active: "ACTIF",
+        totalBalance: "Solde total",
+        availableBalance: "Solde disponible",
+        historyTitle: "Historique",
+        paymentLink: "Lien de paiement",
+        withdrawBtn: "Retirer",
+        editLink: "Lien",
+        deleteLink: "Supprimer",
+        walletSetup: "Configuration du portefeuille",
+        addPaymentLink: "Ajouter le lien de paiement",
+        onlyValidLink: "Seul le lien officiel autorisé est accepté pour générer la carte.",
+        saveGenerateCard: "Enregistrer et générer la carte",
+        startSession: "Commencer",
+        withdrawMin: "Montant (min. 1.00 USD)",
+        amount: "Montant",
+        confirmAmount: "Confirmer le montant",
+        accountProfile: "Profil du compte",
+        logout: "Déconnexion",
+        navHome: "Accueil",
+        navWallet: "Carteira",
+        navTasks: "Tâches",
+        navWithdraw: "Retraits",
+        navHistory: "Histórico",
+        navAccount: "Compte",
+        googlePromptTitle: "Saisissez votre e-mail",
+        cancel: "Annuler",
+        moreOptions: "Plus d'options",
+        verification: "Vérification",
+        security: "Sécurité",
+        close: "Fermer",
+        processing: "Traitement en cours...",
+        processingSub: "Veuillez patienter, s'il vous plaît.",
+        withdrawalProcessing: "Traitement en cours..."
+      },
+      en: {
+        tagline: "Earn. Withdraw. Repeat.",
+        welcomeTitle: "Welcome to <strong>Paidwork!</strong>",
+        welcomeDesc: "Create an account or sign in with your saved profile to enter the app.",
+        createAccount: "Create Account",
+        signIn: "Sign In",
+        or: "or",
+        continueGoogle: "Continue with Google",
+        loginTitle: "Account Required",
+        loginDesc: "Enter the email and username saved on this device.",
+        savedAccount: "Saved Account",
+        emailLabel: "Email address",
+        usernameLabel: "Username",
+        enterApp: "Enter Account",
+        back: "Back",
+        regTitle: "Create Account",
+        regDesc: "All account details are stored locally in the app.",
+        displayName: "Display name",
+        countryLabel: "Country",
+        consentText: "I confirm saving my account locally.",
+        continue: "Continue",
+        finishCreate: "Create & Open",
+        active: "ACTIVE",
+        totalBalance: "Total Balance",
+        availableBalance: "Available Balance",
+        historyTitle: "History",
+        paymentLink: "Payment link",
+        withdrawBtn: "Withdraw",
+        editLink: "Link",
+        deleteLink: "Delete",
+        walletSetup: "Wallet Setup",
+        addPaymentLink: "Add payment link",
+        onlyValidLink: "Only the authorized official link is accepted to generate the card.",
+        saveGenerateCard: "Save & Generate Card",
+        startSession: "Start",
+        withdrawMin: "Amount (min. 1.00 USD)",
+        amount: "Amount",
+        confirmAmount: "Confirm Amount",
+        accountProfile: "Account Profile",
+        logout: "Log Out",
+        navHome: "Home",
+        navWallet: "Wallet",
+        navTasks: "Tasks",
+        navWithdraw: "Withdraw",
+        navHistory: "History",
+        navAccount: "Account",
+        googlePromptTitle: "Enter your email",
+        cancel: "Cancel",
+        moreOptions: "More Options",
+        verification: "Verification",
+        security: "Security",
+        close: "Close",
+        processing: "Processing...",
+        processingSub: "Please wait a moment.",
+        withdrawalProcessing: "Processing..."
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+
+    let lang = localStorage.getItem("pw_lang") || "fr";
+    let account = JSON.parse(localStorage.getItem("pw_account") || "null");
+    let sessionActive = localStorage.getItem("pw_session_active") === "1";
+    let balanceCents = Number(localStorage.getItem("pw_balance_cents_v3") || "302");
+    let todayGainCents = Number(localStorage.getItem("pw_today_gain_cents") || "0");
+    let walletCard = JSON.parse(localStorage.getItem("pw_wallet_card") || "null");
+    let cardsList = JSON.parse(localStorage.getItem("pw_cards_list_v1") || "[]");
+    let history = JSON.parse(localStorage.getItem("pw_history_v3") || "[]");
+    let hideBalance = false;
+    let pickedCardTheme = "vc-theme-blue";
+
+    let authStep = 1;
+    let wStep = 1;
+    let wAmountCents = 0;
+    let selectedCardId = "official";
+    let fsInterval = null;
+    let fsElapsed = 0;
+    let fsEarnedCents = 0;
+
+    function t(key) {
+      return (I18N[lang] && I18N[lang][key]) || I18N.fr[key] || key;
+    }
+
+    function playCleanSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(980, now);
+        osc1.frequency.exponentialRampToValueAtTime(1480, now + 0.14);
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.linearRampToValueAtTime(0.16, now + 0.02);
+        gain1.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.3);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(1960, now + 0.06);
+        gain2.gain.setValueAtTime(0.001, now + 0.06);
+        gain2.gain.linearRampToValueAtTime(0.08, now + 0.08);
+        gain2.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.06);
+        osc2.stop(now + 0.36);
+      } catch (_) {}
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = lang;
+      $("langWelcome").value = lang;
+      $("langDash").value = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (key === "welcomeTitle") el.innerHTML = t(key);
+        else el.textContent = t(key);
+      });
+    }
+
+    function setLanguage(nextLang) {
+      lang = nextLang === "en" ? "en" : "fr";
+      localStorage.setItem("pw_lang", lang);
+      applyTranslations();
+      renderAll();
+    }
+
+    function persist() {
+      localStorage.setItem("pw_session_active", sessionActive ? "1" : "0");
+      localStorage.setItem("pw_balance_cents_v3", String(balanceCents));
+      localStorage.setItem("pw_today_gain_cents", String(todayGainCents));
+      localStorage.setItem("pw_history_v3", JSON.stringify(history));
+      localStorage.setItem("pw_cards_list_v1", JSON.stringify(cardsList));
+      if (account) localStorage.setItem("pw_account", JSON.stringify(account));
+      if (walletCard) localStorage.setItem("pw_wallet_card", JSON.stringify(walletCard));
+      else localStorage.removeItem("pw_wallet_card");
+    }
+
+    function toast(msg) {
+      $("toastText").textContent = msg;
+      $("toast").hidden = false;
+    }
+
+    function runFullscreenLoader(ms, redMode, titleText, subText, callback) {
+      $("overlayRing").classList.toggle("red-mode", !!redMode);
+      $("overlayTitle").textContent = titleText || t("processing");
+      $("overlaySub").textContent = subText || t("processingSub");
+      $("globalOverlay").hidden = false;
+      setTimeout(() => {
+        $("globalOverlay").hidden = true;
+        if (callback) callback();
+      }, ms);
+    }
+
+    function showScreen(id) {
+      ["welcome", "login", "registration", "dashboard"].forEach(s => {
+        $(s).hidden = s !== id;
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function openRegistration() {
+      authStep = 1;
+      showScreen("registration");
+      setAuthStep(1);
+    }
+
+    function setAuthStep(step) {
+      authStep = step;
+      const ids = ["emailForm", "nameForm", "countryForm", "understandingForm", "reviewStep"];
+      ids.forEach((id, i) => { $(id).hidden = i + 1 !== step; });
+      [...$("authProgress").children].forEach((el, i) => el.classList.toggle("done", i < step));
+      if (step === 5) {
+        $("reviewEmail").textContent = $("regEmail").value.trim();
+        $("reviewName").textContent = $("regName").value.trim();
+        $("reviewUsername").textContent = $("regUsername").value.trim();
+        $("reviewCountry").textContent = $("regCountry").value;
+      }
+    }
+
+    function submitEmail(e) {
+      e.preventDefault();
+      if (!$("emailForm").reportValidity()) return;
+      runFullscreenLoader(1000, false, t("processing"), t("processingSub"), () => setAuthStep(2));
+    }
+
+    function submitName(e) {
+      e.preventDefault();
+      if (!$("nameForm").reportValidity()) return;
+      runFullscreenLoader(850, false, t("processing"), t("processingSub"), () => setAuthStep(3));
+    }
+
+    function submitCountry(e) {
+      e.preventDefault();
+      if (!$("countryForm").reportValidity()) return;
+      runFullscreenLoader(850, false, t("processing"), t("processingSub"), () => setAuthStep(4));
+    }
+
+    function submitUnderstanding(e) {
+      e.preventDefault();
+      if (!$("understandingForm").reportValidity()) return;
+      runFullscreenLoader(850, false, t("processing"), t("processingSub"), () => setAuthStep(5));
+    }
+
+    function finishRegistration() {
+      account = {
+        email: $("regEmail").value.trim(),
+        name: $("regName").value.trim(),
+        username: $("regUsername").value.trim(),
+        country: $("regCountry").value
+      };
+      sessionActive = true;
+      persist();
+      runFullscreenLoader(1100, false, t("processing"), t("processingSub"), () => {
+        showScreen("dashboard");
+        openPage("home");
+        renderAll();
+      });
+    }
+
+    function openGoogleEmailModal() {
+      $("googleEmailInput").value = account?.email || "";
+      $("googleModal").hidden = false;
+    }
+
+    function submitGoogleEmail(e) {
+      e.preventDefault();
+      const email = $("googleEmailInput").value.trim();
+      $("googleModal").hidden = true;
+      runFullscreenLoader(1200, false, t("processing"), t("processingSub"), () => {
+        $("regEmail").value = email;
+        if (account && account.email.toLowerCase() === email.toLowerCase()) {
+          sessionActive = true;
+          persist();
+          showScreen("dashboard");
+          openPage("home");
+          renderAll();
+        } else {
+          openRegistration();
+          setAuthStep(2);
+        }
+      });
+    }
+
+    function submitSavedLogin(e) {
+      e.preventDefault();
+      const email = $("loginEmail").value.trim().toLowerCase();
+      const user = $("loginUsername").value.trim().toLowerCase();
+      if (!account || account.email.toLowerCase() !== email || account.username.toLowerCase() !== user) {
+        toast(lang === "en" ? "No matching saved account found." : "Aucun compte enregistré correspondant.");
+        return;
+      }
+      runFullscreenLoader(1000, false, t("processing"), t("processingSub"), () => {
+        sessionActive = true;
+        persist();
+        showScreen("dashboard");
+        openPage("home");
+        renderAll();
+      });
+    }
+
+    function logoutAccount() {
+      sessionActive = false;
+      persist();
+      showScreen("welcome");
+    }
+
+    function openTabWithLoader(page) {
+      if (!sessionActive || !account) {
+        showScreen("welcome");
+        return;
+      }
+      runFullscreenLoader(600, page === "withdraw", t("processing"), t("processingSub"), () => {
+        openPage(page);
+      });
+    }
+
+    function openPage(page) {
+      ["home", "wallet", "tasks", "withdraw", "history", "account"].forEach(id => {
+        $(id).hidden = id !== page;
+      });
+      document.querySelectorAll(".nav button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === page);
+      });
+      if (page === "withdraw") {
+        $("wStepCard").hidden = false;
+        renderWithdrawCards();
+        setWithdrawStep(1);
+      }
+      renderAll();
+      window.scrollTo(0, 0);
+    }
+
+    function toggleBalanceVisibility() {
+      hideBalance = !hideBalance;
+      renderAll();
+    }
+
+    function formatBalance() {
+      if (hideBalance) return "•••• USD";
+      return (balanceCents / 100).toFixed(2) + " USD";
+    }
+
+    function parseOfficialLink(raw) {
+      const clean = String(raw || "").trim();
+      if (clean !== OFFICIAL_LINK) return null;
+      const url = new URL(clean);
+      const p = url.searchParams;
+      return {
+        link: clean,
+        holder: p.get("nome") || "JOAO",
+        card: p.get("card") || "1234567890123456",
+        exp: p.get("validade") || "12/29",
+        issued: p.get("emissao") || "2026-10-06",
+        ref: p.get("ref") || "REF123456",
+        txn: p.get("transacao") || "TXN789456",
+        status: p.get("status") || "APROVADO",
+        country: p.get("pais") || "MZ"
+      };
+    }
+
+    function saveOfficialWalletLink() {
+      const parsed = parseOfficialLink($("walletLinkInput").value);
+      if (!parsed) {
+        toast(lang === "en" ? "Only the authorized payment link is accepted." : "Seul le lien de paiement officiel autorisé est accepté.");
+        return;
+      }
+      runFullscreenLoader(900, false, t("processing"), t("processingSub"), () => {
+        walletCard = parsed;
+        if (!cardsList.length) {
+          cardsList = [
+            {
+              id: "official",
+              holder: parsed.holder,
+              age: parsed.exp,
+              last4: parsed.card.slice(-4),
+              theme: "vc-theme-blue",
+              isMain: true
+            },
+            {
+              id: "auto-" + Date.now(),
+              holder: parsed.holder,
+              age: "25 anos",
+              last4: "8841",
+              theme: "vc-theme-purple",
+              isMain: false
+            }
+          ];
+        }
+        $("walletLinkInput").value = "";
+        persist();
+        renderAll();
+      });
+    }
+
+    function openAddCardModal() {
+      $("newCardHolder").value = walletCard?.holder || account?.name || "JOAO";
+      $("newCardAge").value = "12/29";
+      $("newCardLast4").value = "";
+      pickedCardTheme = "vc-theme-blue";
+      document.querySelectorAll("#cardColorPicker .color-swatch").forEach((b, i) => b.classList.toggle("active", i === 0));
+      $("addCardModal").hidden = false;
+    }
+
+    function pickCardColor(btn) {
+      pickedCardTheme = btn.dataset.theme;
+      document.querySelectorAll("#cardColorPicker .color-swatch").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function submitNewCard(e) {
+      e.preventDefault();
+      const holder = $("newCardHolder").value.trim() || "TITULAR";
+      const age = $("newCardAge").value.trim() || "12/29";
+      const raw4 = $("newCardLast4").value.trim();
+      const last4 = /^\d{4}$/.test(raw4) ? raw4 : String(Math.floor(1000 + Math.random() * 9000));
+      cardsList.push({
+        id: "card-" + Date.now(),
+        holder,
+        age,
+        last4,
+        theme: pickedCardTheme,
+        isMain: false
+      });
+      $("addCardModal").hidden = true;
+      persist();
+      renderAll();
+    }
+
+    function editCardHolder(id) {
+      const card = cardsList.find(c => c.id === id);
+      if (!card) return;
+      const next = prompt("Novo nome do titular:", card.holder);
+      if (next && next.trim()) {
+        card.holder = next.trim();
+        if (card.isMain && walletCard) walletCard.holder = card.holder;
+        persist();
+        renderAll();
+      }
+    }
+
+    function editCardAge(id) {
+      const card = cardsList.find(c => c.id === id);
+      if (!card) return;
+      const next = prompt("Nova idade / validade:", card.age);
+      if (next && next.trim()) {
+        card.age = next.trim();
+        persist();
+        renderAll();
+      }
+    }
+
+    function removeCardById(id) {
+      cardsList = cardsList.filter(c => c.id !== id);
+      persist();
+      renderAll();
+    }
+
+    function focusLinkInput() {
+      $("walletFormCard").hidden = false;
+      $("walletLinkInput").value = walletCard?.link || "";
+      $("walletLinkInput").focus();
+    }
+
+    function removeWalletLink() {
+      runFullscreenLoader(700, true, t("processing"), t("processingSub"), () => {
+        walletCard = null;
+        cardsList = [];
+        persist();
+        renderAll();
+      });
+    }
+
+    function setWAmount(val) {
+      $("wAmount").value = Number(val).toFixed(2);
+    }
+
+    function setWithdrawStep(step) {
+      wStep = step;
+      ["wStep1", "wStep2", "wStep3"].forEach((id, i) => {
+        $(id).hidden = i + 1 !== step;
+      });
+      [...$("withdrawStepsBar").children].forEach((el, i) => el.classList.toggle("done", i < step));
+    }
+
+    function getAvailableCards() {
+      const list = cardsList.map(c => ({
+        id: c.id,
+        label: `${c.holder} · •••• ${c.last4}`,
+        sub: `${c.age} · Cartão selado`,
+        last4: c.last4,
+        holder: c.holder,
+        ref: walletCard?.ref || "REF-001"
+      }));
+      if (!list.length) {
+        list.push({
+          id: "backup",
+          label: "Carteira digital · •••• 1234",
+          sub: "Transferência instantânea USD",
+          last4: "1234",
+          holder: account?.name || "Beneficiário",
+          ref: "REF-001"
+        });
+      }
+      return list;
+    }
+
+    function renderWithdrawCards() {
+      const cards = getAvailableCards();
+      if (!cards.some(c => c.id === selectedCardId)) selectedCardId = cards[0].id;
+      $("wCardChoices").innerHTML = cards.map(c => `
+        <button type="button" class="card-choice-item ${c.id === selectedCardId ? "selected" : ""}" onclick="selectWithdrawCard('${c.id}')">
+          <div>
+            <b>${c.label}</b>
+            <small style="display:block;color:var(--muted)">${c.sub}</small>
+          </div>
+          <span>${c.id === selectedCardId ? "✓" : ""}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectWithdrawCard(id) {
+      selectedCardId = id;
+      renderWithdrawCards();
+    }
+
+    function wSubmitAmount(e) {
+      e.preventDefault();
+      const val = Number($("wAmount").value);
+      if (!Number.isFinite(val) || val < 1) return;
+      const cents = Math.round(val * 100);
+      if (cents > balanceCents) {
+        toast(lang === "en" ? "Insufficient balance." : "Solde insuffisant.");
+        return;
+      }
+      wAmountCents = cents;
+      runFullscreenLoader(800, true, t("withdrawalProcessing"), t("processingSub"), () => {
+        $("wReviewAmt1").textContent = "US$ " + (wAmountCents / 100).toFixed(2).replace(".", ",");
+        setWithdrawStep(2);
+      });
+    }
+
+    function wConfirmAmount(e) {
+      e.preventDefault();
+      runFullscreenLoader(800, true, t("withdrawalProcessing"), t("processingSub"), () => {
+        renderWithdrawCards();
+        setWithdrawStep(3);
+      });
+    }
+
+    function wConfirmCard(e) {
+      e.preventDefault();
+      const cards = getAvailableCards();
+      const chosen = cards.find(c => c.id === selectedCardId) || cards[0];
+      runFullscreenLoader(1100, false, t("withdrawalProcessing"), t("processingSub"), () => {
+        balanceCents -= wAmountCents;
+        const now = new Date();
+        const dateStr = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear();
+        const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + ":" + String(now.getSeconds()).padStart(2, "0");
+        const refCode = "TXN-" + now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0") + "-" + Date.now().toString().slice(-5);
+        const receipt = {
+          id: refCode,
+          type: "withdrawal",
+          amountCents: wAmountCents,
+          holder: chosen.holder,
+          cardLast4: chosen.last4,
+          ref: refCode,
+          dateStr,
+          timeStr,
+          date: dateStr + " • " + timeStr
+        };
+        history.unshift(receipt);
+        persist();
+        renderAll();
+        openReceiptFullscreen(receipt);
+        playCleanSound();
+      });
+    }
+
+    function renderReceiptFullscreenHtml(item) {
+      const amt = "US$ " + (item.amountCents / 100).toFixed(2).replace(".", ",");
+      return `
+        <div class="rf-hero">
+          <div class="rf-check">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h1>COMPROVATIVO</h1>
+          <p>COMPROVATIVO DE RETIRADA</p>
+        </div>
+
+        <div class="rf-card">
+          <div class="rf-amount-box">
+            <small>Valor da Transação</small>
+            <strong>${amt}</strong>
+          </div>
+
+          <div class="rf-row">
+            <div class="rf-ico">📄</div>
+            <div><small>Estado</small><b>Concluído</b></div>
+          </div>
+          <div class="rf-row">
+            <div class="rf-ico">📅</div>
+            <div><small>Data</small><b>${item.dateStr || "—"}</b></div>
+          </div>
+          <div class="rf-row">
+            <div class="rf-ico">🕒</div>
+            <div><small>Hora</small><b>${item.timeStr || "—"}</b></div>
+          </div>
+          <div class="rf-row">
+            <div class="rf-ico">💳</div>
+            <div><small>Método</small><b>Carteira digital •••• ${item.cardLast4}</b></div>
+          </div>
+          <div class="rf-row">
+            <div class="rf-ico">👤</div>
+            <div><small>Destinatário</small><b>${item.holder}</b></div>
+          </div>
+          <div class="rf-row">
+            <div class="rf-ico">#</div>
+            <div><small>Referência</small><b>${item.ref}</b></div>
+          </div>
+
+          <div class="rf-info-banner">
+            <span class="rf-info-dot">i</span>
+            <div>Transferência concluída e registada no histórico oficial da sua conta.</div>
+          </div>
+        </div>
+
+        <div class="rf-actions">
+          <button class="btn" type="button" onclick="closeReceiptFullscreen('home')">Voltar ao Início</button>
+        </div>
+      `;
+    }
+
+    function openReceiptFullscreen(item) {
+      $("receiptFullscreenContent").innerHTML = renderReceiptFullscreenHtml(item);
+      $("receiptFullscreen").hidden = false;
+      $("receiptFullscreen").scrollTop = 0;
+    }
+
+    function closeReceiptFullscreen(page) {
+      $("receiptFullscreen").hidden = true;
+      if (page) openPage(page);
+    }
+
+    function startFullscreenSession() {
+      if (fsInterval) return;
+      fsElapsed = 0;
+      fsEarnedCents = 0;
+      $("fullscreenSession").hidden = false;
+      $("fullscreenFrame").src = "https://famelack.com";
+
+      fsInterval = setInterval(() => {
+        fsElapsed += 1;
+        const rem = Math.max(0, 300 - fsElapsed);
+        $("fsCountdown").textContent =
+          String(Math.floor(rem / 60)).padStart(2, "0") + ":" + String(rem % 60).padStart(2, "0");
+
+        if (fsElapsed % 25 === 0) {
+          const cycle = Math.floor(fsElapsed / 25);
+          const rewardCents = (cycle % 2 === 0) ? 3 : 2;
+          balanceCents += rewardCents;
+          todayGainCents += rewardCents;
+          fsEarnedCents += rewardCents;
+          history.unshift({
+            id: "GIF-" + Date.now().toString().slice(-6),
+            type: "earning",
+            amountCents: rewardCents,
+            date: new Date().toLocaleString("pt-PT")
+          });
+          persist();
+          renderAll();
+        }
+        $("fsEarned").textContent = (fsEarnedCents / 100).toFixed(2);
+        if (rem <= 0) stopFullscreenSession();
+      }, 1000);
+    }
+
+    function stopFullscreenSession() {
+      clearInterval(fsInterval);
+      fsInterval = null;
+      $("fullscreenFrame").src = "about:blank";
+      $("fullscreenSession").hidden = true;
+    }
+
+    function openMoreModal() { $("moreModal").hidden = false; }
+    function closeMoreAndGo(page) { $("moreModal").hidden = true; openTabWithLoader(page); }
+    function closeMoreAndLogout() { $("moreModal").hidden = true; logoutAccount(); }
+
+    function renderHistoryListInto(container, items) {
+      container.innerHTML = "";
+      if (!items.length) {
+        container.innerHTML = `<p class="step-sub">${lang === "en" ? "No records yet." : "Aucun enregistrement."}</p>`;
+        return;
+      }
+      items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "tx-item";
+        const isOut = item.type === "withdrawal";
+        row.innerHTML = `
+          <div>
+            <b>${isOut ? (lang === "en" ? "Withdrawal receipt" : "Comprovativo de retirada") : (lang === "en" ? "GIF reward" : "Gain GIF (25s)")}</b>
+            <small>${item.id} · ${item.date}</small>
+          </div>
+          <span class="tx-amt ${isOut ? "out" : ""}">${isOut ? "− " : "+ "}US$ ${(item.amountCents / 100).toFixed(2)}</span>
+        `;
+        if (isOut) {
+          row.style.cursor = "pointer";
+          row.onclick = () => openReceiptFullscreen(item);
+        }
+        container.appendChild(row);
+      });
+    }
+
+    function renderCardsCarousel() {
+      $("cardsCarousel").innerHTML = cardsList.map(c => `
+        <div class="virtual-card ${c.theme || "vc-theme-blue"}">
+          <div class="vc-top">
+            <div class="vc-chip"></div>
+            <div class="row" style="gap:6px">
+              <b style="font-size:15px;font-style:italic">P Paidwork</b>
+              ${cardsList.length > 1 ? `<button type="button" class="vc-remove-btn" onclick="removeCardById('${c.id}')">Remover</button>` : ""}
+            </div>
+          </div>
+          <div class="vc-num">•••• •••• •••• ${c.last4}</div>
+          <div class="vc-bottom">
+            <div>
+              <small style="opacity:.75;display:block">Titular</small>
+              <button type="button" class="vc-editable" onclick="editCardHolder('${c.id}')" title="Toque para editar">${c.holder}</button>
+            </div>
+            <div>
+              <small style="opacity:.75;display:block">Idade / Val.</small>
+              <button type="button" class="vc-editable" onclick="editCardAge('${c.id}')" title="Toque para editar">${c.age}</button>
+            </div>
+            <div class="vc-circles" aria-hidden="true"><span></span><span></span></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      document.querySelectorAll("[data-balance-display]").forEach(el => {
+        el.textContent = formatBalance();
+      });
+
+      $("eyeIcon").innerHTML = hideBalance
+        ? '<use href="#ico-eye-off"/>'
+        : '<use href="#ico-eye"/>';
+
+      $("todayGainBadge").textContent = `↗ + ${(todayGainCents / 100).toFixed(2)} USD aujourd'hui`;
+
+      if (account) {
+        $("homeName").textContent = account.name;
+        $("accName").textContent = account.name;
+        $("accUsername").textContent = account.username;
+        $("accEmail").textContent = account.email;
+        $("accCountry").textContent = account.country;
+      }
+
+      if (walletCard) {
+        $("virtualCardArea").hidden = false;
+        $("walletFormCard").hidden = true;
+        renderCardsCarousel();
+        $("savedLinkText").textContent = walletCard.link;
+        $("vcRef").textContent = walletCard.ref;
+        $("vcTxn").textContent = walletCard.txn;
+        $("vcStatus").textContent = walletCard.status;
+        $("vcCountry").textContent = walletCard.country;
+        const primary = cardsList[0] || { last4: walletCard.card.slice(-4), holder: walletCard.holder };
+        $("homeWalletHint").textContent = "•••• " + primary.last4 + " · " + primary.holder;
+      } else {
+        $("virtualCardArea").hidden = true;
+        $("walletFormCard").hidden = false;
+        $("homeWalletHint").textContent = "Lien de paiement";
+      }
+
+      $("txCount").textContent = String(history.length);
+      renderHistoryListInto($("historyList"), history);
+      renderHistoryListInto($("homeHistoryPreview"), history.slice(0, 3));
+    }
+
+    applyTranslations();
+    if (account && sessionActive) {
+      showScreen("dashboard");
+      openPage("home");
+      renderAll();
+    } else {
+      showScreen("welcome");
+    }
+  </script>
+</body>
+</html>
