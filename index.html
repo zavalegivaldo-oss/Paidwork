@@ -480,17 +480,6 @@
       background: rgba(4, 15, 36, .45); color: #fff; display: grid; place-items: center;
     }
 
-    .lock-banner {
-      border: 1px solid rgba(229, 72, 85, .55);
-      background: linear-gradient(165deg, rgba(78, 17, 29, .92), rgba(24, 9, 18, .96));
-      border-radius: var(--radius);
-      padding: 18px 16px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .lock-banner h3 { font-size: 17px; color: #ffd4d8; margin-bottom: 6px; }
-    .lock-banner p { font-size: 13px; color: #f3c6cb; margin-bottom: 14px; }
-
     .cards-toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
     }
@@ -1048,12 +1037,6 @@
             <div class="balance-number" data-balance-display>0.00 USD</div>
           </div>
 
-          <div id="withdrawLockBanner" class="lock-banner" hidden>
-            <h3>🔒 Retiradas bloqueadas</h3>
-            <p>É impossível fazer retiradas sem adicionar primeiro o cartão / link de pagamento oficial na Carteira.</p>
-            <button class="btn" type="button" onclick="goToWalletForLink()">Adicionar cartão / link de pagamento</button>
-          </div>
-
           <div id="wStepCard" class="card">
             <div class="step-numbers" id="withdrawStepsBar">
               <span class="step-number">1</span>
@@ -1091,7 +1074,7 @@
               <span class="eyebrow">3 / 4 · Carte sélectionnée</span>
               <div id="wCardChoices" class="card-choice-list"></div>
               <div class="form-actions">
-                <button class="btn red" type="submit" data-i18n="continue">Continuer</button>
+                <button class="btn red" type="submit" data-i18n="continue">Retirer agora</button>
                 <button class="text-button" type="button" onclick="setWithdrawStep(2)" data-i18n="back">Retour</button>
               </div>
             </form>
@@ -1359,14 +1342,14 @@
     let fsElapsed = 0;
     let fsEarnedCents = 0;
 
-    function hasPaymentCardLinked() {
+    function hasPaymentLink() {
       return Boolean(walletCard && walletCard.link);
     }
 
-    function goToWalletForLink() {
+    function redirectToPaymentLinkTab() {
       openPage("wallet");
       focusLinkInput();
-      toast("Adicione o cartão / link de pagamento oficial para desbloquear retiradas.");
+      toast("Adicione o link de pagamento para fazer suas retiradas.");
     }
 
     function t(key) {
@@ -1573,21 +1556,12 @@
         showScreen("welcome");
         return;
       }
-      if (page === "withdraw" && !hasPaymentCardLinked()) {
-        goToWalletForLink();
-        return;
-      }
       runFullscreenLoader(600, page === "withdraw", t("processing"), t("processingSub"), () => {
         openPage(page);
       });
     }
 
     function openPage(page) {
-      if (page === "withdraw" && !hasPaymentCardLinked()) {
-        page = "wallet";
-        toast("É impossível fazer retiradas sem adicionar o cartão / link de pagamento.");
-      }
-
       ["home", "wallet", "tasks", "withdraw", "history", "account"].forEach(id => {
         $(id).hidden = id !== page;
       });
@@ -1595,7 +1569,6 @@
         btn.classList.toggle("active", btn.dataset.page === page);
       });
       if (page === "withdraw") {
-        $("withdrawLockBanner").hidden = true;
         $("wStepCard").hidden = false;
         renderWithdrawCards();
         setWithdrawStep(1);
@@ -1663,7 +1636,7 @@
         $("walletLinkInput").value = "";
         persist();
         renderAll();
-        toast("Cartão / link de pagamento adicionado. Retiradas desbloqueadas!");
+        toast("Link de pagamento salvo! Já pode concluir as suas retiradas.");
       });
     }
 
@@ -1742,7 +1715,6 @@
         cardsList = [];
         persist();
         renderAll();
-        toast("Cartão / link removido. Retiradas bloqueadas novamente.");
       });
     }
 
@@ -1759,7 +1731,7 @@
     }
 
     function getAvailableCards() {
-      return cardsList.map(c => ({
+      const list = cardsList.map(c => ({
         id: c.id,
         label: `${c.holder} · •••• ${c.last4}`,
         sub: `${c.age} · Cartão selado`,
@@ -1767,14 +1739,21 @@
         holder: c.holder,
         ref: walletCard?.ref || "REF-001"
       }));
+      if (!list.length) {
+        list.push({
+          id: "backup",
+          label: "Carteira digital · •••• 1234",
+          sub: "Requer link de pagamento",
+          last4: "1234",
+          holder: account?.name || "Beneficiário",
+          ref: "REF-001"
+        });
+      }
+      return list;
     }
 
     function renderWithdrawCards() {
       const cards = getAvailableCards();
-      if (!cards.length) {
-        $("wCardChoices").innerHTML = `<p class="step-sub">Adicione um cartão na Carteira para retirar.</p>`;
-        return;
-      }
       if (!cards.some(c => c.id === selectedCardId)) selectedCardId = cards[0].id;
       $("wCardChoices").innerHTML = cards.map(c => `
         <button type="button" class="card-choice-item ${c.id === selectedCardId ? "selected" : ""}" onclick="selectWithdrawCard('${c.id}')">
@@ -1794,10 +1773,6 @@
 
     function wSubmitAmount(e) {
       e.preventDefault();
-      if (!hasPaymentCardLinked()) {
-        goToWalletForLink();
-        return;
-      }
       const val = Number($("wAmount").value);
       if (!Number.isFinite(val) || val < 1) return;
       const cents = Math.round(val * 100);
@@ -1814,10 +1789,6 @@
 
     function wConfirmAmount(e) {
       e.preventDefault();
-      if (!hasPaymentCardLinked()) {
-        goToWalletForLink();
-        return;
-      }
       runFullscreenLoader(800, true, t("withdrawalProcessing"), t("processingSub"), () => {
         renderWithdrawCards();
         setWithdrawStep(3);
@@ -1826,16 +1797,14 @@
 
     function wConfirmCard(e) {
       e.preventDefault();
-      if (!hasPaymentCardLinked()) {
-        goToWalletForLink();
+      if (!hasPaymentLink()) {
+        runFullscreenLoader(750, true, "Link de pagamento obrigatório", "A redirecionar para a aba de link de pagamento...", () => {
+          redirectToPaymentLinkTab();
+        });
         return;
       }
       const cards = getAvailableCards();
       const chosen = cards.find(c => c.id === selectedCardId) || cards[0];
-      if (!chosen) {
-        goToWalletForLink();
-        return;
-      }
       runFullscreenLoader(1100, false, t("withdrawalProcessing"), t("processingSub"), () => {
         balanceCents -= wAmountCents;
         const now = new Date();
@@ -2042,15 +2011,6 @@
         $("accCountry").textContent = account.country;
       }
 
-      const linked = hasPaymentCardLinked();
-      const withdrawNavBtn = document.querySelector('.nav button[data-page="withdraw"]');
-      if (withdrawNavBtn) withdrawNavBtn.style.opacity = linked ? "1" : "0.55";
-
-      if (!$("withdraw").hidden) {
-        $("withdrawLockBanner").hidden = linked;
-        $("wStepCard").hidden = !linked;
-      }
-
       if (walletCard) {
         $("virtualCardArea").hidden = false;
         $("walletFormCard").hidden = true;
@@ -2065,7 +2025,7 @@
       } else {
         $("virtualCardArea").hidden = true;
         $("walletFormCard").hidden = false;
-        $("homeWalletHint").textContent = "Lien de paiement (obrigatório)";
+        $("homeWalletHint").textContent = "Lien de paiement";
       }
 
       $("txCount").textContent = String(history.length);
