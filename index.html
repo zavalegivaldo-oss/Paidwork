@@ -223,6 +223,42 @@
     .secondary { background: rgba(23, 105, 239, .22); color: #a7cdff; border: 1px solid rgba(106, 176, 255, .36); box-shadow: none; }
     .red { background: linear-gradient(100deg, #c92c3b, var(--red)); box-shadow: 0 8px 20px rgba(229, 72, 85, .3); }
 
+    .google-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid rgba(154, 194, 255, .45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+    }
+
+    .google-badge {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(3, 10, 24, .65);
+      border: 1px solid rgba(154, 194, 255, .24);
+      font-size: 12px;
+      color: #dbeaff;
+      font-weight: 600;
+    }
+
+    .pwk-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(3, 10, 24, .78);
+      border: 1px solid rgba(106, 176, 255, .45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pwk-banner b { display: block; font-size: 13px; color: #fff; }
+    .pwk-banner small { display: block; font-size: 11px; color: #9ec5ff; }
+
     .text-button {
       border: 0;
       background: none;
@@ -698,6 +734,12 @@
       <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
         <path d="M6 6l12 12M18 6 6 18"/>
       </symbol>
+      <symbol id="ico-google" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-9.77Z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.31 7.31 24 12 24Z"/>
+        <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.02-3.1Z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.69 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.97 6.72-4.97Z"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -745,69 +787,69 @@
           </svg>
         </div>
 
-        <button class="btn" type="button" onclick="installPwaApp()" translate="no">Install Paidwork</button>
-        <button class="btn outline" style="margin-top:10px" type="button" onclick="enterAppDirectly()" data-i18n="enterApp">Accéder au compte</button>
+        <button class="btn" type="button" onclick="installPwkAndRedirect('login')" translate="no">Install Paidwork</button>
       </div>
     </section>
 
     <section id="login" class="screen" hidden>
       <header class="auth-header">
         <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div><b translate="no">Paidwork</b></div>
-        <h1 data-i18n="loginTitle">Connexion requise</h1>
-        <p data-i18n="loginDesc">Entrez l'e-mail et le nom d'utilisateur enregistrés sur cet appareil.</p>
+        <h1 data-i18n="loginTitle">Aba frontal</h1>
+        <p data-i18n="loginDesc">Comece, crie conta com conta Google ou recupere sua conta pelo e-mail.</p>
       </header>
       <div class="auth-body">
-        <form class="card auth-card" onsubmit="submitSavedLogin(event)">
-          <span class="eyebrow" data-i18n="savedAccount">Compte enregistré</span>
-          <label for="loginEmail" data-i18n="emailLabel">Adresse e-mail</label>
-          <input id="loginEmail" type="email" required placeholder="nom@exemple.com">
-          <label for="loginUsername" data-i18n="usernameLabel">Nom d'utilisateur</label>
-          <input id="loginUsername" type="text" required placeholder="ex_2026">
-          <div class="form-actions">
-            <button class="btn" type="submit" data-i18n="enterApp">Accéder au compte</button>
-            <button class="text-button" type="button" onclick="openRegistration()" data-i18n="createAccount">Créer un compte</button>
-            <button class="text-button" type="button" onclick="showScreen('welcome')" data-i18n="back">Retour</button>
+        <div class="card auth-card">
+          <span class="eyebrow" data-i18n="savedAccount">Acesso rápido</span>
+
+          <div class="pwk-banner">
+            <div>
+              <b>PWK · Paidwork Package</b>
+              <small id="pwkStatusText">Pacote PWK pronto para instalação</small>
+            </div>
+            <button class="btn secondary" style="width:auto;min-height:36px;padding:6px 12px;font-size:12px" type="button" onclick="downloadPwkPackage('login')">PWK</button>
           </div>
-        </form>
+
+          <div class="form-actions">
+            <button class="btn" type="button" onclick="startFromFront()">Começar</button>
+            <button class="btn google-btn" style="margin-top:10px" type="button" onclick="openGoogleEmailModal()">
+              <svg width="18" height="18" aria-hidden="true"><use href="#ico-google"/></svg>
+              <span>Criar conta com conta Google</span>
+            </button>
+            <button class="btn outline" style="margin-top:10px" type="button" onclick="openRecoverAccountModal()">Recuperar conta</button>
+          </div>
+
+          <div class="google-badge">
+            <svg width="16" height="16" aria-hidden="true"><use href="#ico-google"/></svg>
+            <span>Google · Autenticação e cadastro simples</span>
+          </div>
+        </div>
       </div>
     </section>
 
     <section id="registration" class="screen" hidden>
       <header class="auth-header">
         <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div><b translate="no">Paidwork</b></div>
-        <h1 data-i18n="regTitle">Création de compte</h1>
-        <p data-i18n="regDesc">Toutes les informations sont enregistrées localement dans l'application.</p>
+        <h1 data-i18n="regTitle">Cadastro de conta</h1>
+        <p data-i18n="regDesc">E-mail, país, nome, instalação PWK e entrada na tela inicial.</p>
       </header>
       <div class="auth-body">
         <div class="card auth-card">
           <div class="steps-bar" id="authProgress">
-            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
           </div>
 
           <form id="emailForm" class="step" onsubmit="submitEmail(event)">
-            <span class="eyebrow">1 / 5 · E-mail</span>
+            <span class="eyebrow">1 / 4 · E-mail</span>
             <label for="regEmail" data-i18n="emailLabel">Adresse e-mail</label>
             <input id="regEmail" type="email" required placeholder="nom@exemple.com">
             <div class="form-actions">
-              <button class="btn" type="submit" data-i18n="continue">Continuer</button>
-              <button class="text-button" type="button" onclick="showScreen('welcome')" data-i18n="back">Retour</button>
-            </div>
-          </form>
-
-          <form id="nameForm" class="step" hidden onsubmit="submitName(event)">
-            <span class="eyebrow">2 / 5 · Profil</span>
-            <label for="regName" data-i18n="displayName">Nom affiché</label>
-            <input id="regName" required minlength="2" maxlength="40" placeholder="Ex. : Alex">
-            <label for="regUsername" data-i18n="usernameLabel">Nom d'utilisateur</label>
-            <input id="regUsername" required pattern="[A-Za-z0-9_]{3,24}" placeholder="ex_2026">
-            <div class="form-actions">
-              <button class="btn" type="submit" data-i18n="continue">Continuer</button>
-              <button class="text-button" type="button" onclick="setAuthStep(1)" data-i18n="back">Retour</button>
+              <button class="btn" type="submit" data-i18n="continue">Avançar</button>
+              <button class="text-button" type="button" onclick="showScreen('login')" data-i18n="back">Retour</button>
             </div>
           </form>
 
           <form id="countryForm" class="step" hidden onsubmit="submitCountry(event)">
-            <span class="eyebrow">3 / 5 · Région</span>
+            <span class="eyebrow">2 / 4 · País</span>
             <label for="regCountry" data-i18n="countryLabel">Pays</label>
             <select id="regCountry" required>
               <option value="">—</option>
@@ -821,32 +863,43 @@
               <option>Autre</option>
             </select>
             <div class="form-actions">
-              <button class="btn" type="submit" data-i18n="continue">Continuer</button>
-              <button class="text-button" type="button" onclick="setAuthStep(2)" data-i18n="back">Retour</button>
+              <button class="btn" type="submit" data-i18n="continue">Avançar</button>
+              <button class="text-button" type="button" onclick="setAuthStep(1)" data-i18n="back">Retour</button>
             </div>
           </form>
 
-          <form id="understandingForm" class="step" hidden onsubmit="submitUnderstanding(event)">
-            <span class="eyebrow">4 / 5 · Confirmation</span>
+          <form id="nameForm" class="step" hidden onsubmit="submitName(event)">
+            <span class="eyebrow">3 / 4 · Nome e informações básicas</span>
+            <label for="regName" data-i18n="displayName">Nom affiché</label>
+            <input id="regName" required minlength="2" maxlength="40" placeholder="Ex. : Alex">
+            <label for="regUsername" data-i18n="usernameLabel">Nom d'utilisateur</label>
+            <input id="regUsername" required pattern="[A-Za-z0-9_]{3,24}" placeholder="ex_2026">
             <label class="check-label">
               <input id="demoConsent" type="checkbox" required>
               <span data-i18n="consentText">Je confirme l'enregistrement local de mon compte.</span>
             </label>
             <div class="form-actions">
-              <button class="btn" type="submit" data-i18n="continue">Continuer</button>
-              <button class="text-button" type="button" onclick="setAuthStep(3)" data-i18n="back">Retour</button>
+              <button class="btn" type="submit" data-i18n="continue">Avançar</button>
+              <button class="text-button" type="button" onclick="setAuthStep(2)" data-i18n="back">Retour</button>
             </div>
           </form>
 
           <div id="reviewStep" class="step" hidden>
-            <span class="eyebrow">5 / 5 · Validation</span>
+            <span class="eyebrow">4 / 4 · Instalar aplicativo PWK</span>
             <div class="summary">
               <div class="summary-row"><span data-i18n="emailLabel">E-mail</span><b id="reviewEmail"></b></div>
+              <div class="summary-row"><span data-i18n="countryLabel">Pays</span><b id="reviewCountry"></b></div>
               <div class="summary-row"><span data-i18n="displayName">Nom</span><b id="reviewName"></b></div>
               <div class="summary-row"><span data-i18n="usernameLabel">Utilisateur</span><b id="reviewUsername"></b></div>
-              <div class="summary-row"><span data-i18n="countryLabel">Pays</span><b id="reviewCountry"></b></div>
             </div>
-            <button class="btn" type="button" onclick="finishRegistration()" data-i18n="finishCreate">Créer et ouvrir</button>
+            <div class="pwk-banner" style="margin-bottom:12px">
+              <div>
+                <b>Instalar aplicativo (PWK)</b>
+                <small>Segunda instalação do aplicativo no dispositivo</small>
+              </div>
+              <button class="btn secondary" style="width:auto;min-height:36px;padding:6px 12px;font-size:12px" type="button" onclick="installRegistrationPwk()">Instalar PWK</button>
+            </div>
+            <button class="btn" type="button" onclick="finishRegistration()" data-i18n="finishCreate">Avançar para a tela inicial</button>
           </div>
         </div>
       </div>
@@ -1057,7 +1110,7 @@
               <div class="summary-row"><span data-i18n="countryLabel">Pays</span><b id="accCountry">—</b></div>
             </div>
             <div class="form-actions">
-              <button class="btn outline" type="button" onclick="installPwaApp()" translate="no">Install Paidwork</button>
+              <button class="btn outline" type="button" onclick="installPwkAndRedirect(null)" translate="no">Install Paidwork (PWK)</button>
               <button class="btn red" style="margin-top:8px" type="button" onclick="logoutAccount()" data-i18n="logout">Déconnexion</button>
             </div>
           </div>
@@ -1116,12 +1169,25 @@
   <div id="googleModal" class="modal-backdrop" hidden>
     <form class="modal-card" onsubmit="submitGoogleEmail(event)">
       <span class="eyebrow">Google</span>
-      <h2 data-i18n="googlePromptTitle">Saisissez votre e-mail</h2>
+      <h2 data-i18n="googlePromptTitle">Criar conta com conta Google</h2>
       <label for="googleEmailInput" data-i18n="emailLabel">Adresse e-mail</label>
       <input id="googleEmailInput" type="email" required placeholder="nom@gmail.com">
       <div class="form-actions">
-        <button class="btn" type="submit" data-i18n="continue">Continuer</button>
+        <button class="btn" type="submit" data-i18n="continue">Avançar</button>
         <button class="text-button" type="button" onclick="$('googleModal').hidden = true" data-i18n="cancel">Annuler</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="recoverModal" class="modal-backdrop" hidden>
+    <form class="modal-card" onsubmit="submitRecoverEmail(event)">
+      <span class="eyebrow">Recuperar conta</span>
+      <h2>Digite seu e-mail</h2>
+      <label for="recoverEmailInput" data-i18n="emailLabel">Adresse e-mail</label>
+      <input id="recoverEmailInput" type="email" required placeholder="nom@exemple.com">
+      <div class="form-actions">
+        <button class="btn" type="submit">Recuperar</button>
+        <button class="text-button" type="button" onclick="$('recoverModal').hidden = true" data-i18n="cancel">Annuler</button>
       </div>
     </form>
   </div>
@@ -1133,7 +1199,7 @@
         <div class="summary-row"><span data-i18n="verification">Vérification</span><b>✓ Identité locale</b></div>
         <div class="summary-row"><span data-i18n="security">Sécurité</span><b>✓ Stockage persistant</b></div>
       </div>
-      <button class="btn" style="margin-bottom:8px" type="button" onclick="$('moreModal').hidden = true; installPwaApp()" translate="no">Install Paidwork</button>
+      <button class="btn" style="margin-bottom:8px" type="button" onclick="$('moreModal').hidden = true; installPwkAndRedirect(null)" translate="no">Install Paidwork (PWK)</button>
       <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('wallet')" data-i18n="navWallet">Carteira</button>
       <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('history')" data-i18n="navHistory">Histórico</button>
       <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('withdraw')" data-i18n="navWithdraw">Retraits</button>
@@ -1172,20 +1238,20 @@
         signIn: "Se connecter",
         or: "ou",
         continueGoogle: "Continuer avec Google",
-        loginTitle: "Connexion requise",
-        loginDesc: "Entrez l'e-mail et le nom d'utilisateur enregistrés sur cet appareil.",
-        savedAccount: "Compte enregistré",
+        loginTitle: "Aba frontal",
+        loginDesc: "Comece, crie conta com conta Google ou recupere sua conta pelo e-mail.",
+        savedAccount: "Acesso rápido",
         emailLabel: "Adresse e-mail",
         usernameLabel: "Nom d'utilisateur",
         enterApp: "Accéder au compte",
         back: "Retour",
-        regTitle: "Création de compte",
-        regDesc: "Toutes les informations sont enregistrées localement dans l'application.",
+        regTitle: "Cadastro de conta",
+        regDesc: "E-mail, país, nome, instalação PWK e entrada na tela inicial.",
         displayName: "Nom affiché",
         countryLabel: "Pays",
         consentText: "Je confirme l'enregistrement local de mon compte.",
-        continue: "Continuer",
-        finishCreate: "Créer et ouvrir",
+        continue: "Avançar",
+        finishCreate: "Avançar para a tela inicial",
         active: "ACTIF",
         totalBalance: "Solde total",
         availableBalance: "Solde disponible",
@@ -1210,7 +1276,7 @@
         navWithdraw: "Retraits",
         navHistory: "Histórico",
         navAccount: "Compte",
-        googlePromptTitle: "Saisissez votre e-mail",
+        googlePromptTitle: "Criar conta com conta Google",
         cancel: "Annuler",
         moreOptions: "Plus d'options",
         verification: "Vérification",
@@ -1228,20 +1294,20 @@
         signIn: "Sign In",
         or: "or",
         continueGoogle: "Continue with Google",
-        loginTitle: "Account Required",
-        loginDesc: "Enter the email and username saved on this device.",
-        savedAccount: "Saved Account",
+        loginTitle: "Front Tab",
+        loginDesc: "Start, create with Google account or recover your account by email.",
+        savedAccount: "Quick Access",
         emailLabel: "Email address",
         usernameLabel: "Username",
         enterApp: "Enter Account",
         back: "Back",
-        regTitle: "Create Account",
-        regDesc: "All account details are stored locally in the app.",
+        regTitle: "Account Registration",
+        regDesc: "Email, country, name, PWK installation and home screen.",
         displayName: "Display name",
         countryLabel: "Country",
         consentText: "I confirm saving my account locally.",
-        continue: "Continue",
-        finishCreate: "Create & Open",
+        continue: "Next",
+        finishCreate: "Continue to Home",
         active: "ACTIVE",
         totalBalance: "Total Balance",
         availableBalance: "Available Balance",
@@ -1266,7 +1332,7 @@
         navWithdraw: "Withdraw",
         navHistory: "History",
         navAccount: "Account",
-        googlePromptTitle: "Enter your email",
+        googlePromptTitle: "Create with Google Account",
         cancel: "Cancel",
         moreOptions: "More Options",
         verification: "Verification",
@@ -1290,33 +1356,55 @@
       deferredInstallPrompt = null;
     });
 
-    async function installPwaApp() {
-      const installPrompt = deferredInstallPrompt;
-      if (installPrompt) {
-        deferredInstallPrompt = null;
-        try {
-          await installPrompt.prompt();
-          await installPrompt.userChoice;
-        } catch (error) {
-          console.warn("Paidwork installation prompt failed.", error);
-          toast("Use o menu do navegador e toque em 'Adicionar ao ecrã principal' para instalar Paidwork.");
-        }
-        return;
-      }
-      toast("Use o menu do navegador e toque em 'Adicionar ao ecrã principal' para instalar Paidwork.");
+    function buildPwkPayload(stage) {
+      return JSON.stringify({
+        package: "Paidwork.PWK",
+        format: "PWK",
+        stage,
+        timestamp: new Date().toISOString(),
+        startUrl: "./",
+        display: "standalone"
+      }, null, 2);
     }
 
-    function enterAppDirectly() {
-      sessionActive = true;
-      persist();
-      showScreen("dashboard");
-      openPage("home");
-      renderAll();
+    function downloadPwkPackage(stage) {
+      try {
+        const blob = new Blob([buildPwkPayload(stage)], { type: "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "Paidwork.pwk";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (_) {}
+    }
+
+    async function installPwkAndRedirect(nextScreen) {
+      downloadPwkPackage(nextScreen || "dashboard");
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await promptEvent.prompt();
+          await promptEvent.userChoice;
+        } catch (_) {}
+      }
+      runFullscreenLoader(1100, false, "PWK · Instalando Paidwork", "Baixando e instalando PWK no dispositivo...", () => {
+        if (nextScreen === "login") {
+          showScreen("login");
+          toast("PWK baixado e instalado! Agora escolha Começar, Google ou Recuperar conta.");
+        } else {
+          toast("PWK baixado e instalado no dispositivo.");
+        }
+      });
     }
 
     let lang = localStorage.getItem("pw_lang") || "fr";
+    let accountsByEmail = JSON.parse(localStorage.getItem("pw_accounts_by_email") || "{}");
     let account = JSON.parse(localStorage.getItem("pw_account") || "null");
-    let sessionActive = localStorage.getItem("pw_session_active") !== "0";
+    let sessionActive = localStorage.getItem("pw_session_active") === "1";
     let balanceCents = Number(localStorage.getItem("pw_balance_cents_v3") || "0");
     let todayGainCents = Number(localStorage.getItem("pw_today_gain_cents") || "0");
     let walletCard = JSON.parse(localStorage.getItem("pw_wallet_card") || "null");
@@ -1405,6 +1493,7 @@
       localStorage.setItem("pw_today_gain_cents", String(todayGainCents));
       localStorage.setItem("pw_history_v3", JSON.stringify(history));
       localStorage.setItem("pw_cards_list_v1", JSON.stringify(cardsList));
+      localStorage.setItem("pw_accounts_by_email", JSON.stringify(accountsByEmail));
       if (account) localStorage.setItem("pw_account", JSON.stringify(account));
       if (walletCard) localStorage.setItem("pw_wallet_card", JSON.stringify(walletCard));
       else localStorage.removeItem("pw_wallet_card");
@@ -1433,6 +1522,12 @@
       window.scrollTo(0, 0);
     }
 
+    function startFromFront() {
+      runFullscreenLoader(750, false, "Processando...", "Abrindo cadastro por e-mail...", () => {
+        openRegistration();
+      });
+    }
+
     function openRegistration() {
       authStep = 1;
       showScreen("registration");
@@ -1441,54 +1536,83 @@
 
     function setAuthStep(step) {
       authStep = step;
-      const ids = ["emailForm", "nameForm", "countryForm", "understandingForm", "reviewStep"];
+      const ids = ["emailForm", "countryForm", "nameForm", "reviewStep"];
       ids.forEach((id, i) => { $(id).hidden = i + 1 !== step; });
       [...$("authProgress").children].forEach((el, i) => el.classList.toggle("done", i < step));
-      if (step === 5) {
+      if (step === 4) {
         $("reviewEmail").textContent = $("regEmail").value.trim();
+        $("reviewCountry").textContent = $("regCountry").value;
         $("reviewName").textContent = $("regName").value.trim();
         $("reviewUsername").textContent = $("regUsername").value.trim();
-        $("reviewCountry").textContent = $("regCountry").value;
       }
     }
 
     function submitEmail(e) {
       e.preventDefault();
       if (!$("emailForm").reportValidity()) return;
-      runFullscreenLoader(1000, false, t("processing"), t("processingSub"), () => setAuthStep(2));
-    }
-
-    function submitName(e) {
-      e.preventDefault();
-      if (!$("nameForm").reportValidity()) return;
-      runFullscreenLoader(850, false, t("processing"), t("processingSub"), () => setAuthStep(3));
+      const email = $("regEmail").value.trim().toLowerCase();
+      runFullscreenLoader(900, false, "Processando...", "Verificando e-mail...", () => {
+        const existing = accountsByEmail[email];
+        if (existing) {
+          account = existing.account;
+          balanceCents = existing.balanceCents || 0;
+          todayGainCents = existing.todayGainCents || 0;
+          history = existing.history || [];
+          cardsList = existing.cardsList || [];
+          walletCard = existing.walletCard || null;
+          sessionActive = true;
+          persist();
+          showScreen("dashboard");
+          openPage("home");
+          renderAll();
+          toast("Conta encontrada! Bem-vindo de volta.");
+          return;
+        }
+        setAuthStep(2);
+      });
     }
 
     function submitCountry(e) {
       e.preventDefault();
       if (!$("countryForm").reportValidity()) return;
-      runFullscreenLoader(850, false, t("processing"), t("processingSub"), () => setAuthStep(4));
+      runFullscreenLoader(800, false, "Processando...", "Definindo país...", () => setAuthStep(3));
     }
 
-    function submitUnderstanding(e) {
+    function submitName(e) {
       e.preventDefault();
-      if (!$("understandingForm").reportValidity()) return;
-      runFullscreenLoader(850, false, t("processing"), t("processingSub"), () => setAuthStep(5));
+      if (!$("nameForm").reportValidity()) return;
+      runFullscreenLoader(850, false, "Processando...", "Salvando nome e informações...", () => setAuthStep(4));
+    }
+
+    function installRegistrationPwk() {
+      installPwkAndRedirect(null);
     }
 
     function finishRegistration() {
-      account = {
-        email: $("regEmail").value.trim(),
-        name: $("regName").value.trim(),
-        username: $("regUsername").value.trim(),
-        country: $("regCountry").value
-      };
+      const email = $("regEmail").value.trim().toLowerCase();
+      const country = $("regCountry").value;
+      const name = $("regName").value.trim();
+      const username = $("regUsername").value.trim();
+
+      account = { email, country, name, username };
       balanceCents = 0;
       todayGainCents = 0;
       history = [];
+      cardsList = [];
+      walletCard = null;
       sessionActive = true;
+
+      accountsByEmail[email] = {
+        account,
+        balanceCents,
+        todayGainCents,
+        history,
+        cardsList,
+        walletCard
+      };
+
       persist();
-      runFullscreenLoader(1100, false, t("processing"), t("processingSub"), () => {
+      runFullscreenLoader(1050, false, "Processando...", "Abrindo tela inicial...", () => {
         showScreen("dashboard");
         openPage("home");
         renderAll();
@@ -1502,44 +1626,80 @@
 
     function submitGoogleEmail(e) {
       e.preventDefault();
-      const email = $("googleEmailInput").value.trim();
+      const email = $("googleEmailInput").value.trim().toLowerCase();
       $("googleModal").hidden = true;
-      runFullscreenLoader(1200, false, t("processing"), t("processingSub"), () => {
-        $("regEmail").value = email;
-        if (account && account.email.toLowerCase() === email.toLowerCase()) {
+      runFullscreenLoader(1000, false, "Google · Processando...", "Validando conta Google...", () => {
+        const existing = accountsByEmail[email];
+        if (existing) {
+          account = existing.account;
+          balanceCents = existing.balanceCents || 0;
+          todayGainCents = existing.todayGainCents || 0;
+          history = existing.history || [];
+          cardsList = existing.cardsList || [];
+          walletCard = existing.walletCard || null;
           sessionActive = true;
           persist();
           showScreen("dashboard");
           openPage("home");
           renderAll();
-        } else {
-          openRegistration();
-          setAuthStep(2);
+          return;
         }
+        $("regEmail").value = email;
+        openRegistration();
+        setAuthStep(2);
       });
     }
 
-    function submitSavedLogin(e) {
+    function openRecoverAccountModal() {
+      $("recoverEmailInput").value = "";
+      $("recoverModal").hidden = false;
+    }
+
+    function submitRecoverEmail(e) {
       e.preventDefault();
-      const email = $("loginEmail").value.trim().toLowerCase();
-      const user = $("loginUsername").value.trim().toLowerCase();
-      if (!account || account.email.toLowerCase() !== email || account.username.toLowerCase() !== user) {
-        toast(lang === "en" ? "No matching saved account found." : "Aucun compte enregistré correspondant.");
-        return;
-      }
-      runFullscreenLoader(1000, false, t("processing"), t("processingSub"), () => {
+      const email = $("recoverEmailInput").value.trim().toLowerCase();
+      $("recoverModal").hidden = true;
+      runFullscreenLoader(950, false, "Recuperando conta...", "Consultando e-mail salvo...", () => {
+        const existing = accountsByEmail[email];
+        if (!existing) {
+          $("regEmail").value = email;
+          openRegistration();
+          setAuthStep(2);
+          toast("E-mail não encontrado. Crie sua conta agora.");
+          return;
+        }
+        account = existing.account;
+        balanceCents = existing.balanceCents || 0;
+        todayGainCents = existing.todayGainCents || 0;
+        history = existing.history || [];
+        cardsList = existing.cardsList || [];
+        walletCard = existing.walletCard || null;
         sessionActive = true;
         persist();
         showScreen("dashboard");
         openPage("home");
         renderAll();
+        toast("Conta recuperada com sucesso!");
       });
     }
 
+    function syncAccountSnapshot() {
+      if (!account || !account.email) return;
+      accountsByEmail[account.email.toLowerCase()] = {
+        account,
+        balanceCents,
+        todayGainCents,
+        history,
+        cardsList,
+        walletCard
+      };
+    }
+
     function logoutAccount() {
+      syncAccountSnapshot();
       sessionActive = false;
       persist();
-      showScreen("welcome");
+      showScreen("login");
     }
 
     function openTabWithLoader(page) {
@@ -1625,6 +1785,7 @@
           ];
         }
         $("walletLinkInput").value = "";
+        syncAccountSnapshot();
         persist();
         renderAll();
         toast("Link de pagamento salvo! Já pode concluir as suas retiradas.");
@@ -1661,6 +1822,7 @@
         isMain: false
       });
       $("addCardModal").hidden = true;
+      syncAccountSnapshot();
       persist();
       renderAll();
     }
@@ -1672,6 +1834,7 @@
       if (next && next.trim()) {
         card.holder = next.trim();
         if (card.isMain && walletCard) walletCard.holder = card.holder;
+        syncAccountSnapshot();
         persist();
         renderAll();
       }
@@ -1683,6 +1846,7 @@
       const next = prompt("Nova idade / validade:", card.age);
       if (next && next.trim()) {
         card.age = next.trim();
+        syncAccountSnapshot();
         persist();
         renderAll();
       }
@@ -1690,6 +1854,7 @@
 
     function removeCardById(id) {
       cardsList = cardsList.filter(c => c.id !== id);
+      syncAccountSnapshot();
       persist();
       renderAll();
     }
@@ -1704,6 +1869,7 @@
       runFullscreenLoader(700, true, t("processing"), t("processingSub"), () => {
         walletCard = null;
         cardsList = [];
+        syncAccountSnapshot();
         persist();
         renderAll();
       });
@@ -1814,6 +1980,7 @@
           date: dateStr + " • " + timeStr
         };
         history.unshift(receipt);
+        syncAccountSnapshot();
         persist();
         renderAll();
         openReceiptFullscreen(receipt);
@@ -1913,6 +2080,7 @@
             amountCents: rewardCents,
             date: new Date().toLocaleString("pt-PT")
           });
+          syncAccountSnapshot();
           persist();
           renderAll();
         }
@@ -2035,7 +2203,7 @@
     }
 
     applyTranslations();
-    if (sessionActive) {
+    if (sessionActive && account) {
       showScreen("dashboard");
       openPage("home");
       renderAll();
@@ -2045,3 +2213,4 @@
   </script>
 </body>
 </html>
+
