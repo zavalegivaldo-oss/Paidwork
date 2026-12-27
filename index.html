@@ -998,11 +998,10 @@
               <span class="step-number">1</span>
               <span class="step-number">2</span>
               <span class="step-number">3</span>
-              <span class="step-number">4</span>
             </div>
 
             <form id="wStep1" class="step" onsubmit="wSubmitAmount(event)">
-              <span class="eyebrow">1 / 4 · Montant</span>
+              <span class="eyebrow">1 / 3 · Montant</span>
               <div class="presets">
                 <button type="button" onclick="setWAmount(1)">1.00 USD</button>
                 <button type="button" onclick="setWAmount(5)">5.00 USD</button>
@@ -1016,7 +1015,7 @@
             </form>
 
             <form id="wStep2" class="step" hidden onsubmit="wConfirmAmount(event)">
-              <span class="eyebrow">2 / 4 · Confirmer le montant</span>
+              <span class="eyebrow">2 / 3 · Confirmer le montant</span>
               <div class="summary">
                 <div class="summary-row"><span data-i18n="amount">Montant</span><b id="wReviewAmt1"></b></div>
               </div>
@@ -1027,7 +1026,7 @@
             </form>
 
             <form id="wStep3" class="step" hidden onsubmit="wConfirmCard(event)">
-              <span class="eyebrow">3 / 4 · Carte sélectionnée</span>
+              <span class="eyebrow">3 / 3 · Carte sélectionnée</span>
               <div id="wCardChoices" class="card-choice-list"></div>
               <div class="form-actions">
                 <button class="btn red" type="submit" data-i18n="continue">Retirer agora</button>
@@ -1287,11 +1286,21 @@
       deferredInstallPrompt = event;
     });
 
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+    });
+
     async function installPwaApp() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
+      const installPrompt = deferredInstallPrompt;
+      if (installPrompt) {
         deferredInstallPrompt = null;
+        try {
+          await installPrompt.prompt();
+          await installPrompt.userChoice;
+        } catch (error) {
+          console.warn("Paidwork installation prompt failed.", error);
+          toast("Use o menu do navegador e toque em 'Adicionar ao ecrã principal' para instalar Paidwork.");
+        }
         return;
       }
       toast("Use o menu do navegador e toque em 'Adicionar ao ecrã principal' para instalar Paidwork.");
@@ -2019,7 +2028,9 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+        navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).catch(error => {
+          console.warn("Paidwork service worker registration failed.", error);
+        });
       });
     }
 
