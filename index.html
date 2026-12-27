@@ -794,34 +794,34 @@
     <section id="login" class="screen" hidden>
       <header class="auth-header">
         <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div><b translate="no">Paidwork</b></div>
-        <h1 data-i18n="loginTitle">Aba frontal</h1>
-        <p data-i18n="loginDesc">Comece, crie conta com conta Google ou recupere sua conta pelo e-mail.</p>
+        <h1 data-i18n="loginTitle">Login com e-mail</h1>
+        <p data-i18n="loginDesc">Insira seus dados para entrar.</p>
       </header>
       <div class="auth-body">
         <div class="card auth-card">
-          <span class="eyebrow" data-i18n="savedAccount">Acesso rápido</span>
+          <form id="emailLoginForm" class="step" onsubmit="submitEmailLogin(event)">
+            <label for="loginEmail">E-mail</label>
+            <input id="loginEmail" name="email" type="email" required placeholder="nome@exemplo.com">
 
-          <div class="pwk-banner">
-            <div>
-              <b>PWK · Paidwork Package</b>
-              <small id="pwkStatusText">Pacote PWK pronto para instalação</small>
+            <label for="loginCountry">País</label>
+            <select id="loginCountry" name="country" required>
+              <option value="">Selecione um país</option>
+              <option>Estados Unidos da América</option>
+              <option>França</option>
+              <option>Portugal</option>
+              <option>Brasil</option>
+              <option>África do Sul</option>
+              <option>Angola</option>
+              <option>Moçambique</option>
+            </select>
+
+            <label for="loginUsername">Nome de usuário</label>
+            <input id="loginUsername" name="username" required pattern="[A-Za-z0-9_]{3,24}" placeholder="nome_de_usuario">
+
+            <div class="form-actions">
+              <button class="btn" type="submit">Entrar</button>
             </div>
-            <button class="btn secondary" style="width:auto;min-height:36px;padding:6px 12px;font-size:12px" type="button" onclick="downloadPwkPackage('login')">PWK</button>
-          </div>
-
-          <div class="form-actions">
-            <button class="btn" type="button" onclick="startFromFront()">Começar</button>
-            <button class="btn google-btn" style="margin-top:10px" type="button" onclick="openGoogleEmailModal()">
-              <svg width="18" height="18" aria-hidden="true"><use href="#ico-google"/></svg>
-              <span>Criar conta com conta Google</span>
-            </button>
-            <button class="btn outline" style="margin-top:10px" type="button" onclick="openRecoverAccountModal()">Recuperar conta</button>
-          </div>
-
-          <div class="google-badge">
-            <svg width="16" height="16" aria-hidden="true"><use href="#ico-google"/></svg>
-            <span>Google · Autenticação e cadastro simples</span>
-          </div>
+          </form>
         </div>
       </div>
     </section>
@@ -1525,6 +1525,44 @@
     function startFromFront() {
       runFullscreenLoader(750, false, "Processando...", "Abrindo cadastro por e-mail...", () => {
         openRegistration();
+      });
+    }
+
+    function submitEmailLogin(e) {
+      e.preventDefault();
+      if (!$("emailLoginForm").reportValidity()) return;
+
+      const email = $("loginEmail").value.trim().toLowerCase();
+      const country = $("loginCountry").value;
+      const username = $("loginUsername").value.trim();
+      const existing = accountsByEmail[email];
+
+      if (existing) {
+        account = existing.account;
+        account.email = email;
+        account.country = country;
+        account.username = username;
+        account.name = username;
+        balanceCents = existing.balanceCents || 0;
+        todayGainCents = existing.todayGainCents || 0;
+        history = existing.history || [];
+        cardsList = existing.cardsList || [];
+        walletCard = existing.walletCard || null;
+      } else {
+        account = { email, country, name: username, username };
+        balanceCents = 0;
+        todayGainCents = 0;
+        history = [];
+        cardsList = [];
+        walletCard = null;
+      }
+
+      sessionActive = true;
+      persist();
+      runFullscreenLoader(900, false, "Processando...", "Validando e-mail...", () => {
+        showScreen("dashboard");
+        openPage("home");
+        renderAll();
       });
     }
 
