@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Paidwork">
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
+  <link id="pwaSvgIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23ffffff'/%3E%3Cpath fill='%231b3b6f' fill-rule='evenodd' d='M334 62 L396 174 C362 192 338 228 334 274 C330 326 356 368 408 398 L286 446 C188 446 118 378 118 274 C118 176 196 98 334 62 Z M282 128 C212 152 164 208 164 274 C164 348 214 398 284 404 L344 382 C304 352 288 312 292 266 C296 216 320 178 352 158 L282 128 Z'/%3E%3Cellipse cx='216' cy='276' rx='32' ry='48' transform='rotate(-18 216 276)' fill='%231b3b6f'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Paidwork</title>
 
   <style>
@@ -131,11 +131,12 @@
     }
 
     .proc-p {
-      font-size: 32px;
-      font-weight: 900;
-      font-style: italic;
-      color: #fff;
-      line-height: 1;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
       user-select: none;
     }
 
@@ -156,24 +157,15 @@
       width: 44px;
       height: 44px;
       flex-shrink: 0;
-      color: #fff;
-      font-size: 26px;
-      font-weight: 950;
-      font-style: italic;
+      color: #1b3b6f;
       border-radius: 14px;
-      background: linear-gradient(145deg, #73baff, #1769ef 70%);
-      box-shadow: 0 6px 20px rgba(23, 105, 239, .45);
+      background: #ffffff;
+      border: 1px solid rgba(154, 194, 255, .45);
+      box-shadow: 0 6px 20px rgba(23, 105, 239, .35);
       position: relative;
+      padding: 5px;
     }
-    .mark::after {
-      content: "↗";
-      position: absolute;
-      right: -5px;
-      top: -8px;
-      color: #a7d5ff;
-      font-style: normal;
-      font-size: 20px;
-    }
+    .mark svg { width: 100%; height: 100%; }
 
     .brand-name { font-size: 22px; font-weight: 900; letter-spacing: -.8px; color: #fff; }
     .brand-name em { color: #66b2ff; font-style: normal; }
@@ -239,38 +231,6 @@
       font-size: 13px;
       font-weight: 650;
     }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 16px 0 12px;
-      color: #c2d3ec;
-      font-size: 12px;
-    }
-    .divider::before, .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: rgba(255, 255, 255, .22);
-    }
-
-    .google {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      min-height: 46px;
-      padding: 10px;
-      color: #1f1f1f;
-      background: #fff;
-      border: 1px solid #747775;
-      border-radius: 24px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .google svg { width: 19px; height: 19px; flex-shrink: 0; }
 
     .auth-header {
       padding: 22px 20px 40px;
@@ -349,8 +309,7 @@
       border-bottom: 1px solid var(--line);
       padding: 9px 14px;
     }
-    .topbar .mark { width: 32px; height: 32px; font-size: 19px; border-radius: 10px; }
-    .topbar .mark::after { font-size: 15px; top: -6px; right: -4px; }
+    .topbar .mark { width: 32px; height: 32px; border-radius: 10px; padding: 4px; }
     .topbar .brand-name { font-size: 17px; }
 
     .status-pill {
@@ -414,12 +373,13 @@
     .photo-welcome-card p { font-size: 12px; color: #d6e6ff; max-width: 260px; line-height: 1.35; }
     .photo-phone-badge {
       width: 56px; height: 80px; flex-shrink: 0; border-radius: 13px;
-      background: linear-gradient(160deg, #0b2454, #051129);
-      border: 2px solid rgba(154, 202, 255, .45);
+      background: #ffffff;
+      border: 2px solid rgba(154, 202, 255, .55);
       display: grid; place-items: center; transform: rotate(10deg);
       box-shadow: 0 8px 16px rgba(0, 0, 0, .35);
+      padding: 6px;
     }
-    .photo-phone-badge span { font-size: 26px; font-weight: 900; font-style: italic; color: #88c5ff; }
+    .photo-phone-badge svg { width: 100%; height: 100%; }
 
     .photo-balance-card {
       position: relative;
@@ -707,11 +667,9 @@
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <defs>
-      <symbol id="google-logo" viewBox="0 0 24 24">
-        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+      <symbol id="pw-emblem-icon" viewBox="0 0 512 512">
+        <path fill="#1b3b6f" fill-rule="evenodd" d="M334 62 L396 174 C362 192 338 228 334 274 C330 326 356 368 408 398 L286 446 C188 446 118 378 118 274 C118 176 196 98 334 62 Z M282 128 C212 152 164 208 164 274 C164 348 214 398 284 404 L344 382 C304 352 288 312 292 266 C296 216 320 178 352 158 L282 128 Z"/>
+        <ellipse cx="216" cy="276" rx="32" ry="48" transform="rotate(-18 216 276)" fill="#1b3b6f"/>
       </symbol>
       <symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
         <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
@@ -747,7 +705,7 @@
     <div class="proc-card">
       <div class="proc-ring-wrap">
         <div id="overlayRing" class="proc-ring"></div>
-        <div class="proc-p">P</div>
+        <div class="proc-p"><svg width="32" height="32"><use href="#pw-emblem-icon"/></svg></div>
       </div>
       <div id="overlayTitle" class="overlay-title">Traitement en cours...</div>
       <div id="overlaySub" class="overlay-sub">Veuillez patienter, s'il vous plaît.</div>
@@ -763,7 +721,7 @@
       <div class="welcome-dark">
         <header class="welcome-head">
           <div class="brand">
-            <div class="mark" aria-hidden="true">P</div>
+            <div class="mark" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div>
             <div>
               <div class="brand-name" translate="no">Paid<em>work</em></div>
               <span class="brand-tag" data-i18n="tagline">Gagnez. Retirez. Répétez.</span>
@@ -781,9 +739,9 @@
             <p data-i18n="welcomeDesc">Installez l'application directement sur votre appareil.</p>
           </div>
           <svg class="phone-art" viewBox="0 0 180 210" role="img" aria-label="Paidwork">
-            <rect x="35" y="16" width="110" height="178" rx="22" fill="#071936" stroke="#66b2ff" stroke-width="4"/>
-            <text x="68" y="118" fill="#66b2ff" font-size="62" font-weight="900" font-style="italic">P</text>
-            <path d="M54 156 80 134 102 140 128 104" fill="none" stroke="#8fcdff" stroke-width="5" stroke-linecap="round"/>
+            <rect x="35" y="16" width="110" height="178" rx="22" fill="#ffffff" stroke="#66b2ff" stroke-width="4"/>
+            <use href="#pw-emblem-icon" x="52" y="54" width="76" height="76"/>
+            <path d="M54 156 80 134 102 140 128 104" fill="none" stroke="#1b3b6f" stroke-width="5" stroke-linecap="round"/>
           </svg>
         </div>
 
@@ -794,7 +752,7 @@
 
     <section id="login" class="screen" hidden>
       <header class="auth-header">
-        <div class="brand"><div class="mark" aria-hidden="true">P</div><b translate="no">Paidwork</b></div>
+        <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div><b translate="no">Paidwork</b></div>
         <h1 data-i18n="loginTitle">Connexion requise</h1>
         <p data-i18n="loginDesc">Entrez l'e-mail et le nom d'utilisateur enregistrés sur cet appareil.</p>
       </header>
@@ -816,7 +774,7 @@
 
     <section id="registration" class="screen" hidden>
       <header class="auth-header">
-        <div class="brand"><div class="mark" aria-hidden="true">P</div><b translate="no">Paidwork</b></div>
+        <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div><b translate="no">Paidwork</b></div>
         <h1 data-i18n="regTitle">Création de compte</h1>
         <p data-i18n="regDesc">Toutes les informations sont enregistrées localement dans l'application.</p>
       </header>
@@ -897,7 +855,7 @@
     <section id="dashboard" class="screen">
       <header class="topbar">
         <div class="brand">
-          <div class="mark" aria-hidden="true">P</div>
+          <div class="mark" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div>
           <div class="brand-name" translate="no">Paid<em>work</em></div>
         </div>
         <div class="row">
@@ -918,7 +876,7 @@
               <h2 id="homeName" translate="no">Paidwork</h2>
               <p>Votre progression commence avec l'organisation et l'information.</p>
             </div>
-            <div class="photo-phone-badge" aria-hidden="true"><span>P</span></div>
+            <div class="photo-phone-badge" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div>
           </div>
 
           <div class="photo-balance-card">
@@ -1016,7 +974,7 @@
 
         <section id="tasks" class="page" hidden>
           <div class="card" style="text-align:center;padding:24px 16px">
-            <div class="mark" style="margin:0 auto 12px;width:60px;height:60px;font-size:32px" aria-hidden="true">▶</div>
+            <div class="mark" style="margin:0 auto 12px;width:60px;height:60px;padding:8px" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div>
             <span class="eyebrow">Processamento de GIFs · 25s</span>
             <h2 data-i18n="startSession">Commencer</h2>
             <p class="step-sub">Recompensas a cada 25 segundos (0.02 e 0.03 USD).</p>
@@ -1996,7 +1954,7 @@
           <div class="vc-top">
             <div class="vc-chip"></div>
             <div class="row" style="gap:6px">
-              <b style="font-size:15px;font-style:italic" translate="no">P Paidwork</b>
+              <b style="font-size:15px;font-style:italic" translate="no">Paidwork</b>
               ${cardsList.length > 1 ? `<button type="button" class="vc-remove-btn" onclick="removeCardById('${c.id}')">Remover</button>` : ""}
             </div>
           </div>
