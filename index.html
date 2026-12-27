@@ -4,7 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#041126">
-  <title>Paidwork — Gagnez. Retirez. Répétez.</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Paidwork">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
+  <title>Paidwork</title>
 
   <style>
     :root {
@@ -754,13 +759,13 @@
   </div>
 
   <div class="shell">
-    <section id="welcome" class="screen">
+    <section id="welcome" class="screen" hidden>
       <div class="welcome-dark">
         <header class="welcome-head">
           <div class="brand">
             <div class="mark" aria-hidden="true">P</div>
             <div>
-              <div class="brand-name">Paid<em>work</em></div>
+              <div class="brand-name" translate="no">Paid<em>work</em></div>
               <span class="brand-tag" data-i18n="tagline">Gagnez. Retirez. Répétez.</span>
             </div>
           </div>
@@ -772,8 +777,8 @@
 
         <div class="welcome-hero">
           <div>
-            <h1 data-i18n="welcomeTitle">Bienvenue sur <strong>Paidwork !</strong></h1>
-            <p data-i18n="welcomeDesc">Créez un compte ou connectez-vous à votre profil enregistré pour accéder à l'application.</p>
+            <h1 data-i18n="welcomeTitle">Bienvenue sur <strong translate="no">Paidwork!</strong></h1>
+            <p data-i18n="welcomeDesc">Installez l'application directement sur votre appareil.</p>
           </div>
           <svg class="phone-art" viewBox="0 0 180 210" role="img" aria-label="Paidwork">
             <rect x="35" y="16" width="110" height="178" rx="22" fill="#071936" stroke="#66b2ff" stroke-width="4"/>
@@ -782,21 +787,14 @@
           </svg>
         </div>
 
-        <button class="btn" type="button" onclick="openRegistration()" data-i18n="createAccount">Créer un compte</button>
-        <button class="btn outline" style="margin-top:10px" type="button" onclick="showScreen('login')" data-i18n="signIn">Se connecter</button>
-
-        <div class="divider" data-i18n="or">ou</div>
-
-        <button class="google" type="button" onclick="openGoogleEmailModal()">
-          <svg aria-hidden="true"><use href="#google-logo"/></svg>
-          <span data-i18n="continueGoogle">Continuer avec Google</span>
-        </button>
+        <button class="btn" type="button" onclick="installPwaApp()" translate="no">Install Paidwork</button>
+        <button class="btn outline" style="margin-top:10px" type="button" onclick="enterAppDirectly()" data-i18n="enterApp">Accéder au compte</button>
       </div>
     </section>
 
     <section id="login" class="screen" hidden>
       <header class="auth-header">
-        <div class="brand"><div class="mark" aria-hidden="true">P</div><b>Paidwork</b></div>
+        <div class="brand"><div class="mark" aria-hidden="true">P</div><b translate="no">Paidwork</b></div>
         <h1 data-i18n="loginTitle">Connexion requise</h1>
         <p data-i18n="loginDesc">Entrez l'e-mail et le nom d'utilisateur enregistrés sur cet appareil.</p>
       </header>
@@ -818,7 +816,7 @@
 
     <section id="registration" class="screen" hidden>
       <header class="auth-header">
-        <div class="brand"><div class="mark" aria-hidden="true">P</div><b>Paidwork</b></div>
+        <div class="brand"><div class="mark" aria-hidden="true">P</div><b translate="no">Paidwork</b></div>
         <h1 data-i18n="regTitle">Création de compte</h1>
         <p data-i18n="regDesc">Toutes les informations sont enregistrées localement dans l'application.</p>
       </header>
@@ -896,11 +894,11 @@
       </div>
     </section>
 
-    <section id="dashboard" class="screen" hidden>
+    <section id="dashboard" class="screen">
       <header class="topbar">
         <div class="brand">
           <div class="mark" aria-hidden="true">P</div>
-          <div class="brand-name">Paid<em>work</em></div>
+          <div class="brand-name" translate="no">Paid<em>work</em></div>
         </div>
         <div class="row">
           <select id="langDash" class="lang-select" aria-label="Langue" onchange="setLanguage(this.value)">
@@ -917,7 +915,7 @@
           <div class="photo-welcome-card">
             <div>
               <small>👋 Bonjour, bienvenue !</small>
-              <h2 id="homeName">Paidwork</h2>
+              <h2 id="homeName" translate="no">Paidwork</h2>
               <p>Votre progression commence avec l'organisation et l'information.</p>
             </div>
             <div class="photo-phone-badge" aria-hidden="true"><span>P</span></div>
@@ -1102,7 +1100,8 @@
               <div class="summary-row"><span data-i18n="countryLabel">Pays</span><b id="accCountry">—</b></div>
             </div>
             <div class="form-actions">
-              <button class="btn red" type="button" onclick="logoutAccount()" data-i18n="logout">Déconnexion</button>
+              <button class="btn outline" type="button" onclick="installPwaApp()" translate="no">Install Paidwork</button>
+              <button class="btn red" style="margin-top:8px" type="button" onclick="logoutAccount()" data-i18n="logout">Déconnexion</button>
             </div>
           </div>
         </section>
@@ -1177,6 +1176,7 @@
         <div class="summary-row"><span data-i18n="verification">Vérification</span><b>✓ Identité locale</b></div>
         <div class="summary-row"><span data-i18n="security">Sécurité</span><b>✓ Stockage persistant</b></div>
       </div>
+      <button class="btn" style="margin-bottom:8px" type="button" onclick="$('moreModal').hidden = true; installPwaApp()" translate="no">Install Paidwork</button>
       <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('wallet')" data-i18n="navWallet">Carteira</button>
       <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('history')" data-i18n="navHistory">Histórico</button>
       <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('withdraw')" data-i18n="navWithdraw">Retraits</button>
@@ -1209,8 +1209,8 @@
     const I18N = {
       fr: {
         tagline: "Gagnez. Retirez. Répétez.",
-        welcomeTitle: "Bienvenue sur <strong>Paidwork !</strong>",
-        welcomeDesc: "Créez un compte ou connectez-vous à votre profil enregistré pour accéder à l'application.",
+        welcomeTitle: "Bienvenue sur <strong translate=\"no\">Paidwork!</strong>",
+        welcomeDesc: "Installez l'application directement sur votre appareil.",
         createAccount: "Créer un compte",
         signIn: "Se connecter",
         or: "ou",
@@ -1265,8 +1265,8 @@
       },
       en: {
         tagline: "Earn. Withdraw. Repeat.",
-        welcomeTitle: "Welcome to <strong>Paidwork!</strong>",
-        welcomeDesc: "Create an account or sign in with your saved profile to enter the app.",
+        welcomeTitle: "Welcome to <strong translate=\"no\">Paidwork!</strong>",
+        welcomeDesc: "Install the app directly on your device.",
         createAccount: "Create Account",
         signIn: "Sign In",
         or: "or",
@@ -1323,9 +1323,33 @@
 
     const $ = id => document.getElementById(id);
 
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+
+    async function installPwaApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      toast("Use o menu do navegador e toque em 'Adicionar ao ecrã principal' para instalar Paidwork.");
+    }
+
+    function enterAppDirectly() {
+      sessionActive = true;
+      persist();
+      showScreen("dashboard");
+      openPage("home");
+      renderAll();
+    }
+
     let lang = localStorage.getItem("pw_lang") || "fr";
     let account = JSON.parse(localStorage.getItem("pw_account") || "null");
-    let sessionActive = localStorage.getItem("pw_session_active") === "1";
+    let sessionActive = localStorage.getItem("pw_session_active") !== "0";
     let balanceCents = Number(localStorage.getItem("pw_balance_cents_v3") || "0");
     let todayGainCents = Number(localStorage.getItem("pw_today_gain_cents") || "0");
     let walletCard = JSON.parse(localStorage.getItem("pw_wallet_card") || "null");
@@ -1552,7 +1576,7 @@
     }
 
     function openTabWithLoader(page) {
-      if (!sessionActive || !account) {
+      if (!sessionActive) {
         showScreen("welcome");
         return;
       }
@@ -1972,7 +1996,7 @@
           <div class="vc-top">
             <div class="vc-chip"></div>
             <div class="row" style="gap:6px">
-              <b style="font-size:15px;font-style:italic">P Paidwork</b>
+              <b style="font-size:15px;font-style:italic" translate="no">P Paidwork</b>
               ${cardsList.length > 1 ? `<button type="button" class="vc-remove-btn" onclick="removeCardById('${c.id}')">Remover</button>` : ""}
             </div>
           </div>
@@ -2004,11 +2028,13 @@
       $("todayGainBadge").textContent = `↗ + ${(todayGainCents / 100).toFixed(2)} USD aujourd'hui`;
 
       if (account) {
-        $("homeName").textContent = account.name;
+        $("homeName").textContent = account.name || "Paidwork";
         $("accName").textContent = account.name;
         $("accUsername").textContent = account.username;
         $("accEmail").textContent = account.email;
         $("accCountry").textContent = account.country;
+      } else {
+        $("homeName").textContent = "Paidwork";
       }
 
       if (walletCard) {
@@ -2033,8 +2059,14 @@
       renderHistoryListInto($("homeHistoryPreview"), history.slice(0, 3));
     }
 
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
     applyTranslations();
-    if (account && sessionActive) {
+    if (sessionActive) {
       showScreen("dashboard");
       openPage("home");
       renderAll();
