@@ -935,14 +935,14 @@
           </form>
 
           <div id="reviewStep" class="step" hidden>
-            <span class="eyebrow">4 / 4 · Instalar aplicativo PWK</span>
+            <span id="registrationReviewTitle" class="eyebrow">4 / 4 · Instalar aplicativo PWK</span>
             <div class="summary">
               <div class="summary-row"><span data-i18n="emailLabel">E-mail</span><b id="reviewEmail"></b></div>
               <div class="summary-row"><span data-i18n="countryLabel">Pays</span><b id="reviewCountry"></b></div>
               <div class="summary-row"><span data-i18n="displayName">Nom</span><b id="reviewName"></b></div>
               <div class="summary-row"><span data-i18n="usernameLabel">Utilisateur</span><b id="reviewUsername"></b></div>
             </div>
-            <div class="pwk-banner" style="margin-bottom:12px">
+            <div id="registrationInstallOffer" class="pwk-banner" style="margin-bottom:12px">
               <div>
                 <b>Instalar aplicativo (PWK)</b>
                 <small>Segunda instalação do aplicativo no dispositivo</small>
@@ -1408,6 +1408,10 @@
         button.disabled = appInstalled;
         button.setAttribute("aria-label", appInstalled ? "Aplicativo PAIDWORK instalado" : button.dataset.installLabel);
       });
+      $("registrationInstallOffer").hidden = appInstalled;
+      $("registrationReviewTitle").textContent = appInstalled
+        ? "4 / 4 · Confirmar dados da conta"
+        : "4 / 4 · Instalar aplicativo PWK";
     }
 
     function showInstallInstructions() {
@@ -2312,7 +2316,8 @@
       openPage("home");
       renderAll();
     } else {
-      showScreen("welcome");
+      if (isStandaloneApp()) openRegistration();
+      else showScreen("welcome");
     }
   </script>
 </body>
