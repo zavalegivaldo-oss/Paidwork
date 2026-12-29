@@ -347,6 +347,38 @@
     }
     .topbar .mark { width: 32px; height: 32px; border-radius: 10px; padding: 4px; }
     .topbar .brand-name { font-size: 17px; }
+    .install-nav-button {
+      width: auto;
+      max-width: 128px;
+      min-height: 34px;
+      flex: 0 1 128px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      box-shadow: none;
+      font-size: 10px;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .install-banner {
+      display: grid;
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(13, 34, 71, .92), rgba(5, 14, 32, .94));
+    }
+    .install-banner h2 { font-size: 16px; }
+    .install-banner p { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .install-banner .btn { min-height: 40px; }
+
+    @media (max-width: 400px) {
+      .welcome-head { flex-wrap: wrap; }
+      .welcome-head .install-nav-button { order: 3; width: 100%; max-width: none; flex-basis: 100%; }
+      .topbar { flex-wrap: wrap; }
+      .topbar > .install-nav-button { order: 3; width: 100%; max-width: none; flex-basis: 100%; }
+      .topbar .status-pill { display: none; }
+    }
 
     .status-pill {
       display: inline-block;
@@ -754,6 +786,17 @@
     </div>
   </div>
 
+  <div id="installInstructionsModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="installInstructionsTitle">
+      <span class="eyebrow">PAIDWORK</span>
+      <h2 id="installInstructionsTitle">Instale o aplicativo</h2>
+      <p id="installInstructionsText" style="margin-top:10px;color:var(--muted);font-size:13px"></p>
+      <div class="form-actions">
+        <button class="btn" type="button" onclick="$('installInstructionsModal').hidden = true">Entendi</button>
+      </div>
+    </div>
+  </div>
+
   <div id="receiptFullscreen" hidden>
     <div id="receiptFullscreenContent"></div>
   </div>
@@ -769,6 +812,7 @@
               <span class="brand-tag" data-i18n="tagline">Gagnez. Retirez. Répétez.</span>
             </div>
           </div>
+          <button class="btn install-nav-button" type="button" data-install-button data-install-label="BAIXAR APLICATIVO" onclick="installPwa()">BAIXAR APLICATIVO</button>
           <select id="langWelcome" class="lang-select" aria-label="Langue" onchange="setLanguage(this.value)">
             <option value="fr">🇫🇷 FR</option>
             <option value="en">🇬🇧 EN</option>
@@ -787,7 +831,13 @@
           </svg>
         </div>
 
-        <button class="btn" type="button" onclick="installPwkAndRedirect('login')" translate="no">Install Paidwork</button>
+        <aside class="install-banner" aria-labelledby="installBannerTitle">
+          <div>
+            <h2 id="installBannerTitle">Instale o PAIDWORK no seu telemóvel!</h2>
+            <p>Tenha acesso mais rápido ao seu aplicativo diretamente pelo ecrã inicial do seu telemóvel.</p>
+          </div>
+          <button class="btn" type="button" data-install-button data-install-label="INSTALAR AGORA" onclick="installPwa()">INSTALAR AGORA</button>
+        </aside>
       </div>
     </section>
 
@@ -897,7 +947,7 @@
                 <b>Instalar aplicativo (PWK)</b>
                 <small>Segunda instalação do aplicativo no dispositivo</small>
               </div>
-              <button class="btn secondary" style="width:auto;min-height:36px;padding:6px 12px;font-size:12px" type="button" onclick="installRegistrationPwk()">Instalar PWK</button>
+              <button class="btn secondary" style="width:auto;min-height:36px;padding:6px 12px;font-size:12px" type="button" data-install-button data-install-label="INSTALAR PWK" onclick="installPwa()">INSTALAR PWK</button>
             </div>
             <button class="btn" type="button" onclick="finishRegistration()" data-i18n="finishCreate">Avançar para a tela inicial</button>
           </div>
@@ -911,6 +961,7 @@
           <div class="mark" aria-hidden="true"><svg><use href="#pw-emblem-icon"/></svg></div>
           <div class="brand-name" translate="no">Paid<em>work</em></div>
         </div>
+        <button class="btn install-nav-button" type="button" data-install-button data-install-label="BAIXAR APLICATIVO" onclick="installPwa()">BAIXAR APLICATIVO</button>
         <div class="row">
           <select id="langDash" class="lang-select" aria-label="Langue" onchange="setLanguage(this.value)">
             <option value="fr">🇫🇷 FR</option>
@@ -1110,7 +1161,7 @@
               <div class="summary-row"><span data-i18n="countryLabel">Pays</span><b id="accCountry">—</b></div>
             </div>
             <div class="form-actions">
-              <button class="btn outline" type="button" onclick="installPwkAndRedirect(null)" translate="no">Install Paidwork (PWK)</button>
+              <button class="btn outline" type="button" data-install-button data-install-label="BAIXAR APLICATIVO" onclick="installPwa()">BAIXAR APLICATIVO</button>
               <button class="btn red" style="margin-top:8px" type="button" onclick="logoutAccount()" data-i18n="logout">Déconnexion</button>
             </div>
           </div>
@@ -1199,7 +1250,7 @@
         <div class="summary-row"><span data-i18n="verification">Vérification</span><b>✓ Identité locale</b></div>
         <div class="summary-row"><span data-i18n="security">Sécurité</span><b>✓ Stockage persistant</b></div>
       </div>
-      <button class="btn" style="margin-bottom:8px" type="button" onclick="$('moreModal').hidden = true; installPwkAndRedirect(null)" translate="no">Install Paidwork (PWK)</button>
+      <button class="btn" style="margin-bottom:8px" type="button" data-install-button data-install-label="BAIXAR APLICATIVO" onclick="$('moreModal').hidden = true; installPwa()">BAIXAR APLICATIVO</button>
       <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('wallet')" data-i18n="navWallet">Carteira</button>
       <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('history')" data-i18n="navHistory">Histórico</button>
       <button class="btn secondary" style="margin-bottom:8px" type="button" onclick="closeMoreAndGo('withdraw')" data-i18n="navWithdraw">Retraits</button>
@@ -1347,58 +1398,73 @@
     const $ = id => document.getElementById(id);
 
     let deferredInstallPrompt = null;
+    const isStandaloneApp = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    let appInstalled = isStandaloneApp();
+
+    function updateInstallButtons() {
+      appInstalled = appInstalled || isStandaloneApp();
+      document.querySelectorAll("[data-install-button]").forEach(button => {
+        button.textContent = appInstalled ? "APLICATIVO INSTALADO" : button.dataset.installLabel;
+        button.disabled = appInstalled;
+        button.setAttribute("aria-label", appInstalled ? "Aplicativo PAIDWORK instalado" : button.dataset.installLabel);
+      });
+    }
+
+    function showInstallInstructions() {
+      const ua = navigator.userAgent;
+      const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /android/i.test(ua);
+      const isSafari = /safari/i.test(ua) && !/chrome|chromium|crios|edg/i.test(ua);
+      let instructions;
+
+      if (isIOS) {
+        instructions = "Abra o PAIDWORK no Safari, toque em Partilhar e escolha Adicionar ao ecrã principal. Depois, confirme em Adicionar.";
+      } else if (isAndroid) {
+        instructions = "No Chrome, abra o menu ⋮ e escolha Instalar app. Se essa opção não aparecer, escolha Adicionar ao ecrã inicial.";
+      } else if (isSafari) {
+        instructions = "No Safari para macOS, escolha Ficheiro > Adicionar à Dock. No Chrome ou Edge, use o ícone Instalar na barra de endereço ou o menu do navegador.";
+      } else {
+        instructions = "Abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial, se essa opção estiver disponível.";
+      }
+
+      $("installInstructionsText").textContent = instructions;
+      $("installInstructionsModal").hidden = false;
+    }
+
     window.addEventListener("beforeinstallprompt", (event) => {
       event.preventDefault();
       deferredInstallPrompt = event;
+      updateInstallButtons();
     });
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
+      appInstalled = true;
+      updateInstallButtons();
+      toast("O PAIDWORK foi instalado.");
     });
 
-    function buildPwkPayload(stage) {
-      return JSON.stringify({
-        package: "Paidwork.PWK",
-        format: "PWK",
-        stage,
-        timestamp: new Date().toISOString(),
-        startUrl: "./",
-        display: "standalone"
-      }, null, 2);
-    }
+    async function installPwa() {
+      updateInstallButtons();
+      if (appInstalled) return;
 
-    function downloadPwkPackage(stage) {
-      try {
-        const blob = new Blob([buildPwkPayload(stage)], { type: "application/octet-stream" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "Paidwork.pwk";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      } catch (_) {}
-    }
-
-    async function installPwkAndRedirect(nextScreen) {
-      downloadPwkPackage(nextScreen || "dashboard");
-      if (deferredInstallPrompt) {
-        const promptEvent = deferredInstallPrompt;
-        deferredInstallPrompt = null;
-        try {
-          await promptEvent.prompt();
-          await promptEvent.userChoice;
-        } catch (_) {}
+      if (!deferredInstallPrompt) {
+        showInstallInstructions();
+        return;
       }
-      runFullscreenLoader(1100, false, "PWK · Instalando Paidwork", "Baixando e instalando PWK no dispositivo...", () => {
-        if (nextScreen === "login") {
-          showScreen("login");
-          toast("PWK baixado e instalado! Agora escolha Começar, Google ou Recuperar conta.");
-        } else {
-          toast("PWK baixado e instalado no dispositivo.");
+
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice.outcome === "accepted") {
+          toast("Pedido de instalação aceite. O sistema está a concluir o processo.");
         }
-      });
+      } catch (error) {
+        console.warn("Paidwork installation prompt failed.", error);
+        showInstallInstructions();
+      }
     }
 
     let lang = localStorage.getItem("pw_lang") || "fr";
@@ -1620,10 +1686,6 @@
       e.preventDefault();
       if (!$("nameForm").reportValidity()) return;
       runFullscreenLoader(850, false, "Processando...", "Salvando nome e informações...", () => setAuthStep(4));
-    }
-
-    function installRegistrationPwk() {
-      installPwkAndRedirect(null);
     }
 
     function finishRegistration() {
@@ -2234,11 +2296,15 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).catch(error => {
+        navigator.serviceWorker.register("https://paidwork-ten.vercel.app/service-worker.js", { scope: "https://paidwork-ten.vercel.app/" }).catch(error => {
           console.warn("Paidwork service worker registration failed.", error);
         });
       });
     }
+
+    updateInstallButtons();
+    window.addEventListener("pageshow", updateInstallButtons);
+    document.addEventListener("visibilitychange", updateInstallButtons);
 
     applyTranslations();
     if (sessionActive && account) {

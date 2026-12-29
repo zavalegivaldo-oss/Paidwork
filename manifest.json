@@ -1,20 +1,22 @@
 {
-  "name": "Paidwork",
-  "short_name": "Paidwork",
-  "start_url": "./index.html",
-  "scope": "./",
+  "id": "https://paidwork-ten.vercel.app/",
+  "name": "PAIDWORK",
+  "short_name": "PAIDWORK",
+  "start_url": "https://paidwork-ten.vercel.app/",
+  "scope": "https://paidwork-ten.vercel.app/",
+  "description": "Acesso rápido ao aplicativo PAIDWORK.",
   "display": "standalone",
   "background_color": "#041126",
   "theme_color": "#041126",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "https://paidwork-ten.vercel.app/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "https://paidwork-ten.vercel.app/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
