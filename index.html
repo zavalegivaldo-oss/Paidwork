@@ -2316,8 +2316,12 @@
       openPage("home");
       renderAll();
     } else {
-      if (isStandaloneApp()) openRegistration();
-      else showScreen("welcome");
+      if (isStandaloneApp()) {
+        if (account || Object.keys(accountsByEmail).length) showScreen("login");
+        else openRegistration();
+      } else {
+        showScreen("welcome");
+      }
     }
   </script>
 </body>
